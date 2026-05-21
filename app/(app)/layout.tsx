@@ -1,7 +1,7 @@
 import {
-  AppSidebarBranding,
-  AppSidebarFallback,
-} from "@/components/layout/app-sidebar-branding";
+  AppPrivateLayout,
+  AppPrivateLayoutFallback,
+} from "@/components/layout/app-private-layout";
 import { ROUTES } from "@/lib/routes";
 import { createClient } from "@/lib/supabase/server";
 import Link from "next/link";
@@ -10,12 +10,11 @@ import { Suspense } from "react";
 
 function AppShellFallback() {
   return (
-    <div className="min-h-screen flex flex-col md:flex-row">
-      <AppSidebarFallback />
-      <div className="flex-1 flex items-center justify-center p-8">
+    <AppPrivateLayoutFallback>
+      <div className="flex flex-1 items-center justify-center p-8">
         <p className="text-sm text-muted-foreground">Cargando…</p>
       </div>
-    </div>
+    </AppPrivateLayoutFallback>
   );
 }
 
@@ -32,12 +31,9 @@ async function AuthenticatedAppShell({
   }
 
   return (
-    <div className="min-h-screen flex flex-col md:flex-row">
-      <Suspense fallback={<AppSidebarFallback />}>
-        <AppSidebarBranding />
-      </Suspense>
-      <div className="flex-1 flex flex-col">
-        <header className="border-b border-border px-6 py-4">
+    <Suspense fallback={<AppShellFallback />}>
+      <AppPrivateLayout>
+        <header className="border-b border-border px-4 py-3 md:px-6 md:py-4">
           <Link
             href={ROUTES.HOME}
             className="text-sm text-muted-foreground hover:underline"
@@ -46,8 +42,8 @@ async function AuthenticatedAppShell({
           </Link>
         </header>
         <main className="flex-1 p-6 md:p-8 max-w-4xl">{children}</main>
-      </div>
-    </div>
+      </AppPrivateLayout>
+    </Suspense>
   );
 }
 

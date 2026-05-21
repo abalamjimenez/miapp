@@ -4,6 +4,7 @@ import { getRuntimeBusinessState } from "@/lib/runtime-business";
 import { getRuntimeSiteBranding } from "@/lib/runtime-site";
 import { isAdmin } from "@/types/roles";
 
+/** @deprecated Usa `AppPrivateLayout`. Mantenido por compatibilidad. */
 export async function AppSidebarBranding() {
   const [profile, branding, runtime] = await Promise.all([
     getCurrentProfile(),
@@ -26,17 +27,5 @@ export async function AppSidebarBranding() {
   );
 }
 
-export function AppSidebarFallback() {
-  return (
-    <aside className="w-full md:w-56 border-b md:border-b-0 md:border-r border-border bg-muted/30 animate-pulse">
-      <div className="p-4 md:min-h-screen">
-        <div className="h-4 w-24 rounded bg-muted mb-4" />
-        <div className="space-y-2">
-          <div className="h-8 rounded bg-muted" />
-          <div className="h-8 rounded bg-muted" />
-          <div className="h-8 rounded bg-muted" />
-        </div>
-      </div>
-    </aside>
-  );
-}
+/** @deprecated Usa `AppPrivateLayoutFallback`. */
+export { AppPrivateLayoutFallback as AppSidebarFallback } from "@/components/layout/app-private-layout";
