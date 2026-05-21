@@ -24,6 +24,8 @@ export const getRuntimeSiteBranding = cache(
       dashboardTitle: site.dashboardTitle,
       logoText: site.branding.logoText,
       slogan: site.branding.slogan ?? "",
+      accentColor: site.branding.accentColor,
+      logoImageUrl: site.branding.logoImageUrl ?? null,
     };
   },
 );

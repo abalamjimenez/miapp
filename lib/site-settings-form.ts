@@ -1,3 +1,4 @@
+import { isValidHexColor, normalizeHexColor } from "@/lib/accent-color";
 import { BUSINESS_TYPES, type BusinessType } from "@/types/business";
 import type { SiteSettingsInsert } from "@/types/site-settings";
 
@@ -11,6 +12,8 @@ export type SiteSettingsFormPayload = {
   business_category: string | null;
   logo_text: string | null;
   slogan: string | null;
+  accent_color: string | null;
+  logo_image_url: string | null;
 };
 
 function parseOptionalString(value: FormDataEntryValue | null): string | null {
@@ -93,6 +96,19 @@ export function parseSiteSettingsForm(
     return appUrl;
   }
 
+  const logoImageUrl = parseOptionalUrl(formData.get("logo_image_url"));
+  if (!logoImageUrl.ok) {
+    return { ok: false, error: "La URL del logo no es válida (usa http:// o https://)." };
+  }
+
+  const accentRaw = parseOptionalString(formData.get("accent_color"));
+  if (accentRaw && !isValidHexColor(accentRaw)) {
+    return {
+      ok: false,
+      error: "El color de acento debe ser un valor HEX válido (ej. #ec4899).",
+    };
+  }
+
   return {
     ok: true,
     data: {
@@ -105,6 +121,8 @@ export function parseSiteSettingsForm(
       business_category: parseOptionalString(formData.get("business_category")),
       logo_text: parseOptionalString(formData.get("logo_text")),
       slogan: parseOptionalString(formData.get("slogan")),
+      accent_color: accentRaw ? normalizeHexColor(accentRaw) : null,
+      logo_image_url: logoImageUrl.value,
     },
   };
 }
@@ -122,5 +140,7 @@ export function formPayloadToRow(
     business_category: data.business_category,
     logo_text: data.logo_text,
     slogan: data.slogan,
+    accent_color: data.accent_color,
+    logo_image_url: data.logo_image_url,
   };
 }

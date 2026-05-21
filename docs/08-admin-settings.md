@@ -97,13 +97,97 @@ Sin rollback, versionado ni historial: solo confirmación visual previa.
 |---------|-----------|
 | **General** | `app_name`, `app_short_name`, `app_description`, `app_url` |
 | **Negocio** | `business_type`, `business_name`, `business_category` + aviso de impacto (7C) |
-| **Branding** | `logo_text`, `slogan` + vista previa visual básica |
+| **Branding** | `logo_text`, `slogan`, `accent_color` + vista previa visual (8A) |
 | **Presets** | Preset resultante, módulo items, campos runtime, catálogo de presets |
 | **Avanzado** | Origen file/database, overrides DB, reset a archivos, notas técnicas |
 
 **Vista previa lateral** (pantallas `xl+`): comparación Actual vs draft (7B), visible en todas las pestañas. En móvil, el panel aparece debajo del formulario.
 
-**Futuras extensiones** (placeholder en Avanzado): colores, logo upload, redes, SEO, contacto/WhatsApp.
+**Futuras extensiones** (placeholder en Avanzado): theme builder, logo upload, redes, SEO, contacto/WhatsApp.
+
+## Color de acento (Fase 8A)
+
+Columna `accent_color` en `public.site_settings` (migración: `supabase/site-settings-8a-accent-color.sql`).
+
+### Resolución
+
+```
+DB accent_color (si válido)
+  ↓
+preset según business.type (beauty_salon #ec4899, restaurant #f97316, ecommerce #3b82f6)
+  ↓
+fallback #ec4899
+```
+
+Helper: `lib/accent-color.ts` — usado en `getResolvedSiteConfig()`, preview local y `getRuntimeSiteBranding()`.
+
+### UI
+
+- Pestaña **Branding**: selector `type="color"` + input HEX + muestra de badge/botón.
+- Preview lateral y confirmación (7C) incluyen `accent_color`.
+- Campo vacío al guardar → `null` en DB → color del preset activo.
+
+### Runtime visual
+
+Sin Tailwind dinámico: `style={{ backgroundColor }}` y variable CSS `--site-accent-color` en `SiteBrandingProvider`.
+
+Aplicado inicialmente en: badge del header público, botones principales de login/registro, previews de admin.
+
+## Acento en la app (Fase 8B)
+
+Componentes reutilizables en `components/branding/brand-accent.tsx`:
+
+| Componente | Uso |
+|------------|-----|
+| `AccentButton` | Submit / acciones principales (CRUD, auth) |
+| `AccentButtonLink` | CTA con enlace (dashboard, home) |
+| `AccentLink` | Links destacados |
+| `AccentBadge` | Estados activos / resúmenes (`solid`, `soft`) |
+| `AccentNavLink` | Sidebar — item activo + hover |
+| `useAccentColor()` | Lee `accentColor` del `SiteBrandingProvider` |
+
+Helpers en `lib/accent-styles.ts`: `getContrastTextColor()`, `getAccentButtonStyle()`, variables `--site-accent-muted`, `--site-accent-hover`.
+
+**Dónde se aplica:** dashboard (CTAs, métrica activa), `/items` (crear/editar, badge activo), sidebar, home pública, header auth, login/registro/recuperar contraseña.
+
+**Limitaciones:** no hay theme builder ni clases Tailwind dinámicas (`bg-${color}`); solo estilos inline y CSS variables.
+
+## Logo textual (Fase 8C.1)
+
+Componente `BrandLogo` (`components/branding/brand-logo.tsx`) — avatar con inicial automática y color de acento.
+
+| Prop | Descripción |
+|------|-------------|
+| `logoText` / `appName` | Fuente de la inicial (`getBrandInitial`) |
+| `accentColor` | Fondo del círculo (runtime o explícito en preview) |
+| `size` | `sm` \| `md` \| `lg` |
+| `variant` | `compact` (solo círculo) \| `full` (círculo + texto) |
+| `shape` | `circle` \| `rounded` |
+| `logoImageUrl` | Reservado 8C.2 (imagen → inicial → texto) |
+
+**Dónde se usa:** sidebar, header, home, auth, dashboard, preview admin.
+
+Sin uploads ni Storage en esta fase.
+
+## Logo por URL (Fase 8C.2A)
+
+Columna `logo_image_url` en `public.site_settings` (migración: `supabase/site-settings-8c2a-logo-image-url.sql`).
+
+| Origen | Comportamiento |
+|--------|----------------|
+| **URL en formulario** | Pega `https://…` en pestaña Branding → Guardar |
+| **Vacío** | `null` en DB → `BrandLogo` muestra inicial + acento |
+| **URL inválida o rota** | Validación al guardar; en UI `onError` → fallback a inicial |
+
+**Fallback visual:** `logo_image_url` válida → imagen → inicial → texto (`logoText`).
+
+**Preview:** reacciona al draft sin guardar. **Runtime:** `getRuntimeSiteBranding().logoImageUrl`.
+
+**Próximo (8C.2B):** upload a Supabase Storage y autogenerar URL (sin pegar manualmente).
+
+### Presets
+
+`lib/business-presets.ts` → `branding.accentColor` por tipo de negocio.
 
 Componentes: `components/ui/tabs.tsx`, `site-settings-editor.tsx`, `site-settings-presets-tab.tsx`, `site-settings-advanced-tab.tsx`, `site-settings-branding-preview.tsx`.
 
@@ -119,7 +203,7 @@ Componentes: `components/ui/tabs.tsx`, `site-settings-editor.tsx`, `site-setting
 |---------|-----------|
 | General | `app_name`*, `app_short_name`, `app_description`, `app_url` |
 | Negocio | `business_type`*, `business_name`, `business_category` |
-| Branding | `logo_text`, `slogan` |
+| Branding | `logo_text`, `logo_image_url`, `slogan`, `accent_color` (HEX `#rrggbb`) |
 
 \* Obligatorios en el formulario.
 
@@ -128,7 +212,8 @@ Componentes: `components/ui/tabs.tsx`, `site-settings-editor.tsx`, `site-setting
 - `app_name` y `business_type` requeridos.
 - `business_type` debe ser uno de: `beauty_salon`, `restaurant`, `ecommerce`, `diary`, `music_group`, `admin_system`.
 - `app_url` opcional; si se envía, debe ser URL `http://` o `https://`.
-- Textos vacíos se guardan como `null` (fallback a archivos al leer).
+- Textos vacíos se guardan como `null` (fallback a archivos o preset al leer).
+- `accent_color` opcional; HEX inválido rechaza el guardado.
 
 ### Resetear un valor (usar fallback de archivos por campo)
 
@@ -178,6 +263,13 @@ Ejecuta **`supabase/site-settings.sql`** si aún no lo hiciste.
 | `components/admin/site-settings-editor.tsx` | Formulario por tabs + preview + confirmación |
 | `components/admin/site-settings-presets-tab.tsx` | Pestaña Presets |
 | `components/admin/site-settings-advanced-tab.tsx` | Pestaña Avanzado |
+| `lib/accent-color.ts` | Resolución y validación HEX |
+| `components/branding/brand-accent.tsx` | AccentButton, AccentLink, AccentBadge, AccentNavLink |
+| `lib/brand-logo.ts` | `getBrandInitial()` |
+| `components/branding/brand-logo.tsx` | `BrandLogo`, `BrandLogoHomeLink` |
+| `lib/accent-styles.ts` | Estilos y contraste |
+| `components/layout/app-sidebar-nav.tsx` | Nav privada con acento |
+| `components/admin/site-settings-accent-field.tsx` | Campo color en Branding |
 | `components/admin/site-settings-branding-preview.tsx` | Mini preview en Branding |
 | `components/admin/site-settings-impact-warning.tsx` | Aviso en pestaña Negocio |
 | `components/admin/site-settings-save-confirm.tsx` | Modal antes de guardar |

@@ -1,4 +1,5 @@
 import { SiteBrandingProvider } from "@/components/layout/site-branding-provider";
+import { getPresetAccentColor } from "@/lib/accent-color";
 import { getRuntimeSiteBranding } from "@/lib/runtime-site";
 import { site } from "@/lib/site";
 import type { RuntimeSiteBranding } from "@/types/runtime-site";
@@ -12,6 +13,8 @@ function syncFallbackBranding(): RuntimeSiteBranding {
     dashboardTitle: site.dashboardTitle,
     logoText: site.branding.logoText,
     slogan: site.branding.slogan ?? "",
+    accentColor: getPresetAccentColor(site.business.type),
+    logoImageUrl: null,
   };
 }
 

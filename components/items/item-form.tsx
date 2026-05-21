@@ -5,6 +5,7 @@ import {
   updateItem,
   type ItemActionState,
 } from "@/app/(app)/items/actions";
+import { AccentButton } from "@/components/branding/brand-accent";
 import { DynamicFieldInput } from "@/components/items/dynamic-field-input";
 import { Button } from "@/components/ui/button";
 import {
@@ -92,17 +93,21 @@ export function ItemForm({
           ) : null}
 
           <div className="flex flex-wrap gap-2">
-            <Button type="submit" disabled={isPending}>
+            <AccentButton type="submit" disabled={isPending}>
               {isPending
                 ? "Guardando…"
                 : mode === "create"
                   ? m.actions.create
                   : m.actions.update}
-            </Button>
+            </AccentButton>
             {mode === "edit" && onCancelEdit ? (
-              <Button type="button" variant="outline" onClick={onCancelEdit}>
+              <AccentButton
+                type="button"
+                variant="outline"
+                onClick={onCancelEdit}
+              >
                 Cancelar
-              </Button>
+              </AccentButton>
             ) : null}
           </div>
         </form>

@@ -21,7 +21,12 @@ async function HomeHeader() {
   return (
     <header className="w-full border-b border-b-foreground/10">
       <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-5">
-        <SiteBrand className="text-sm font-semibold" logoText={branding.logoText} />
+        <SiteBrand
+          className="text-sm font-semibold"
+          logoText={branding.logoText}
+          appName={branding.appName}
+          accentColor={branding.accentColor}
+        />
         <ThemeSwitcher />
       </div>
     </header>

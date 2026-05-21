@@ -1,4 +1,13 @@
-import { Button } from "@/components/ui/button";
+"use client";
+
+import {
+  AccentBadge,
+  AccentButtonLink,
+  AccentLink,
+  useAccentColor,
+} from "@/components/branding/brand-accent";
+import { BrandLogo } from "@/components/branding/brand-logo";
+import { useRuntimeSiteBranding } from "@/components/layout/site-branding-provider";
 import {
   Card,
   CardContent,
@@ -6,10 +15,9 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { getAccentMetricCardStyle } from "@/lib/accent-styles";
 import type { DashboardCopy } from "@/lib/dashboard-runtime";
 import { ROUTES } from "@/lib/routes";
-import Link from "next/link";
-
 type DashboardOverviewProps = {
   copy: DashboardCopy;
   email: string | null;
@@ -23,10 +31,24 @@ export function DashboardOverview({
   itemsCount,
   activeItemsCount,
 }: DashboardOverviewProps) {
+  const accentColor = useAccentColor();
+  const branding = useRuntimeSiteBranding();
+
   return (
     <div className="flex flex-col gap-6">
       <Card>
         <CardHeader>
+          <div className="flex flex-wrap items-center gap-3 mb-2">
+            <BrandLogo
+              logoText={branding.logoText}
+              appName={branding.appName}
+              accentColor={branding.accentColor}
+              size="sm"
+              variant="compact"
+              href={null}
+            />
+            <AccentBadge variant="soft">{copy.pageTitle}</AccentBadge>
+          </div>
           <CardTitle className="text-lg">Bienvenido</CardTitle>
           <CardDescription>{copy.welcomeHint}</CardDescription>
         </CardHeader>
@@ -49,9 +71,12 @@ export function DashboardOverview({
             <CardTitle className="text-3xl tabular-nums">{itemsCount}</CardTitle>
           </CardHeader>
         </Card>
-        <Card>
+        <Card style={getAccentMetricCardStyle(accentColor)}>
           <CardHeader className="pb-2">
-            <CardDescription>{copy.metrics.activeLabel}</CardDescription>
+            <div className="flex items-center justify-between gap-2">
+              <CardDescription>{copy.metrics.activeLabel}</CardDescription>
+              <AccentBadge variant="soft">Activo</AccentBadge>
+            </div>
             <CardTitle className="text-3xl tabular-nums">
               {activeItemsCount}
             </CardTitle>
@@ -67,15 +92,15 @@ export function DashboardOverview({
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-wrap gap-3">
-          <Button asChild variant="default">
-            <Link href={ROUTES.ITEMS}>{copy.actions.viewLabel}</Link>
-          </Button>
-          <Button asChild variant="outline">
-            <Link href={ROUTES.ITEMS}>{copy.actions.createLabel}</Link>
-          </Button>
-          <Button asChild variant="ghost">
-            <Link href={ROUTES.PROFILE}>Ir a perfil</Link>
-          </Button>
+          <AccentButtonLink href={ROUTES.ITEMS}>
+            {copy.actions.viewLabel}
+          </AccentButtonLink>
+          <AccentButtonLink href={ROUTES.ITEMS} variant="outline">
+            {copy.actions.createLabel}
+          </AccentButtonLink>
+          <AccentLink href={ROUTES.PROFILE} variant="muted">
+            Ir a perfil
+          </AccentLink>
         </CardContent>
       </Card>
     </div>

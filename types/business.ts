@@ -56,6 +56,7 @@ export type ItemsModuleConfig = {
 export type BusinessPreset = {
   branding: {
     slogan: string;
+    accentColor: string;
   };
   modules: {
     items: ItemsModulePresetInput;

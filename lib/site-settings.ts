@@ -1,5 +1,7 @@
 import "server-only";
 
+import { resolveAccentColor } from "@/lib/accent-color";
+import { normalizeLogoImageUrl } from "@/lib/brand-logo";
 import { buildResolvedBusinessState } from "@/lib/business-config";
 import { siteConfig } from "@/lib/site-config";
 import { createClient } from "@/lib/supabase/server";
@@ -22,6 +24,8 @@ const DB_OVERRIDE_KEYS: (keyof SiteSettings)[] = [
   "business_category",
   "logo_text",
   "slogan",
+  "accent_color",
+  "logo_image_url",
 ];
 
 function fileConfigToResolved(): ResolvedSiteConfig {
@@ -29,6 +33,7 @@ function fileConfigToResolved(): ResolvedSiteConfig {
     logoText: string;
     slogan?: string;
   };
+  const businessType = siteConfig.business.type;
 
   return {
     appName: siteConfig.appName,
@@ -45,6 +50,10 @@ function fileConfigToResolved(): ResolvedSiteConfig {
     branding: {
       logoText: branding.logoText,
       ...(branding.slogan ? { slogan: branding.slogan } : {}),
+      accentColor: resolveAccentColor({
+        businessType,
+      }),
+      logoImageUrl: null,
     },
   };
 }
@@ -55,6 +64,7 @@ function getDatabaseOverrides(row: SiteSettings): (keyof SiteSettings)[] {
 
 function mergeWithDatabaseRow(row: SiteSettings): ResolvedSiteConfig {
   const file = fileConfigToResolved();
+  const businessType = row.business_type ?? file.business.type;
 
   return {
     appName: row.app_name ?? file.appName,
@@ -75,6 +85,11 @@ function mergeWithDatabaseRow(row: SiteSettings): ResolvedSiteConfig {
         : file.branding.slogan
           ? { slogan: file.branding.slogan }
           : {}),
+      accentColor: resolveAccentColor({
+        explicit: row.accent_color,
+        businessType,
+      }),
+      logoImageUrl: normalizeLogoImageUrl(row.logo_image_url),
     },
   };
 }

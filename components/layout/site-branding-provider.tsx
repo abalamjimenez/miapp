@@ -1,5 +1,7 @@
 "use client";
 
+import { getPresetAccentColor } from "@/lib/accent-color";
+import { getAccentCssVariables } from "@/lib/accent-styles";
 import { site } from "@/lib/site";
 import type { RuntimeSiteBranding } from "@/types/runtime-site";
 import { createContext, useContext } from "react";
@@ -15,6 +17,8 @@ function syncFallbackBranding(): RuntimeSiteBranding {
     dashboardTitle: site.dashboardTitle,
     logoText: site.branding.logoText,
     slogan: site.branding.slogan ?? "",
+    accentColor: getPresetAccentColor(site.business.type),
+    logoImageUrl: null,
   };
 }
 
@@ -29,7 +33,7 @@ export function SiteBrandingProvider({
 }: SiteBrandingProviderProps) {
   return (
     <SiteBrandingContext.Provider value={value}>
-      {children}
+      <div style={getAccentCssVariables(value.accentColor)}>{children}</div>
     </SiteBrandingContext.Provider>
   );
 }

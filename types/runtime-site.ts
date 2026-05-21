@@ -7,4 +7,7 @@ export type RuntimeSiteBranding = {
   dashboardTitle: string;
   logoText: string;
   slogan: string;
+  accentColor: string;
+  /** Fase 8C.2: URL de imagen en Storage; si existe, BrandLogo la usa en lugar de la inicial */
+  logoImageUrl?: string | null;
 };

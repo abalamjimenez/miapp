@@ -25,9 +25,11 @@ export function buildResolvedBusinessState(config: SiteConfigLike) {
   const activeBusinessType = resolveBusinessPresetKey(config.business.type);
   const activeBusinessPreset = businessPresets[activeBusinessType];
 
-  const branding = config.branding as { logoText: string; slogan?: string };
+  const branding = config.branding;
   const slogan =
     branding.slogan ?? activeBusinessPreset.branding.slogan;
+  const accentColor =
+    branding.accentColor ?? activeBusinessPreset.branding.accentColor;
 
   return {
     activeBusinessType,
@@ -37,6 +39,8 @@ export function buildResolvedBusinessState(config: SiteConfigLike) {
       branding: {
         logoText: branding.logoText,
         slogan,
+        accentColor,
+        logoImageUrl: branding.logoImageUrl ?? null,
       },
     },
     modules: {
@@ -65,6 +69,9 @@ const fileBusinessState = buildResolvedBusinessState({
     ...(("slogan" in siteConfig.branding &&
       siteConfig.branding.slogan && { slogan: siteConfig.branding.slogan }) ||
       {}),
+    accentColor: businessPresets[resolveBusinessPresetKey(siteConfig.business.type)]
+      .branding.accentColor,
+    logoImageUrl: null,
   },
 });
 

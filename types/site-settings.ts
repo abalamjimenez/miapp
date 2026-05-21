@@ -12,6 +12,8 @@ export type SiteSettings = {
   business_category: string | null;
   logo_text: string | null;
   slogan: string | null;
+  accent_color: string | null;
+  logo_image_url: string | null;
   created_at: string;
   updated_at: string;
 };
@@ -27,6 +29,8 @@ export type SiteSettingsInsert = {
   business_category?: string | null;
   logo_text?: string | null;
   slogan?: string | null;
+  accent_color?: string | null;
+  logo_image_url?: string | null;
 };
 
 export type SiteSettingsUpdate = SiteSettingsInsert;
@@ -49,6 +53,8 @@ export type ResolvedSiteConfig = {
   branding: {
     logoText: string;
     slogan?: string;
+    accentColor: string;
+    logoImageUrl?: string | null;
   };
 };
 

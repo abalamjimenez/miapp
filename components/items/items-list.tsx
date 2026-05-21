@@ -1,6 +1,7 @@
 "use client";
 
 import { deleteItem } from "@/app/(app)/items/actions";
+import { AccentBadge, AccentButton } from "@/components/branding/brand-accent";
 import { ItemForm } from "@/components/items/item-form";
 import { Button } from "@/components/ui/button";
 import {
@@ -38,9 +39,13 @@ function ItemCardDetails({
         forList: true,
       });
       if (!value) return null;
-      return { field, value };
+      return { field, value, rawValue };
     })
-    .filter(Boolean) as { field: ModuleFieldConfig; value: string }[];
+    .filter(Boolean) as {
+    field: ModuleFieldConfig;
+    value: string;
+    rawValue: unknown;
+  }[];
 
   if (rows.length === 0) {
     return null;
@@ -48,14 +53,20 @@ function ItemCardDetails({
 
   return (
     <CardContent className="space-y-3">
-      {rows.map(({ field, value }) => (
+      {rows.map(({ field, value, rawValue }) => (
         <div key={field.name}>
           <p className="text-xs font-medium text-muted-foreground">
             {field.label}
           </p>
-          <p className="text-sm text-muted-foreground whitespace-pre-wrap">
-            {value}
-          </p>
+          {field.name === "status" && rawValue === "active" ? (
+            <AccentBadge variant="soft" className="mt-1">
+              {value}
+            </AccentBadge>
+          ) : (
+            <p className="text-sm text-muted-foreground whitespace-pre-wrap">
+              {value}
+            </p>
+          )}
         </div>
       ))}
     </CardContent>
@@ -117,14 +128,14 @@ export function ItemsList({
                   </CardTitle>
                 </div>
                 <div className="flex gap-2 shrink-0">
-                  <Button
+                  <AccentButton
                     type="button"
                     variant="outline"
-                    size="sm"
+                    className="h-8 px-3 text-xs"
                     onClick={() => setEditingId(item.id)}
                   >
                     {m.actions.edit}
-                  </Button>
+                  </AccentButton>
                   <form action={deleteItem}>
                     <input type="hidden" name="id" value={item.id} />
                     <Button type="submit" variant="destructive" size="sm">

@@ -1,5 +1,6 @@
 "use client";
 
+import { AccentColorSwatch } from "@/components/branding/brand-accent";
 import { SettingsCard } from "@/components/admin/settings-card";
 import {
   buildPreviewBusinessState,
@@ -106,10 +107,25 @@ export function SiteSettingsPreviewPanel({
             previewValue={preview.config.branding.logoText}
           />
           <PreviewRow
+            label="logo_image_url"
+            currentValue={current.config.branding.logoImageUrl ?? "—"}
+            previewValue={preview.config.branding.logoImageUrl ?? "—"}
+          />
+          <PreviewRow
             label="slogan"
             currentValue={current.config.branding.slogan ?? "—"}
             previewValue={preview.config.branding.slogan ?? "—"}
           />
+          <PreviewRow
+            label="accent_color"
+            currentValue={current.config.branding.accentColor}
+            previewValue={preview.config.branding.accentColor}
+          />
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <span>Vista previa acento:</span>
+            <AccentColorSwatch accentColor={preview.config.branding.accentColor} />
+            <span className="font-mono">{preview.config.branding.accentColor}</span>
+          </div>
         </div>
       </SettingsCard>
 

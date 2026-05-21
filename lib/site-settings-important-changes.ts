@@ -13,7 +13,11 @@ export type ImportantSettingsImpact =
   | "placeholders"
   | "visual_labels";
 
-export type ChangedBrandingField = "app_name" | "logo_text" | "slogan";
+export type ChangedBrandingField =
+  | "app_name"
+  | "logo_text"
+  | "slogan"
+  | "accent_color";
 
 export type ImportantSettingsChanges = {
   hasImportantChanges: boolean;
@@ -48,6 +52,7 @@ export const BRANDING_FIELD_LABELS: Record<ChangedBrandingField, string> = {
   app_name: "Nombre de la app",
   logo_text: "Texto del logo",
   slogan: "Slogan",
+  accent_color: "Color de acento",
 };
 
 /**
@@ -74,6 +79,11 @@ export function detectImportantSettingsChanges(
   const nextSlogan = previewConfig.branding.slogan ?? "";
   if (currentSlogan !== nextSlogan) {
     changedBrandingFields.push("slogan");
+  }
+  if (
+    current.config.branding.accentColor !== previewConfig.branding.accentColor
+  ) {
+    changedBrandingFields.push("accent_color");
   }
 
   const brandingChanged = changedBrandingFields.length > 0;

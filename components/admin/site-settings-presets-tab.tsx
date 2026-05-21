@@ -73,6 +73,12 @@ export function SiteSettingsPresetsTab({ draft }: SiteSettingsPresetsTabProps) {
               <dt className="text-xs text-muted-foreground">Dashboard</dt>
               <dd>{preview.dashboardSummary}</dd>
             </div>
+            <div>
+              <dt className="text-xs text-muted-foreground">Color de acento</dt>
+              <dd className="font-mono text-xs">
+                {preview.config.branding.accentColor}
+              </dd>
+            </div>
           </dl>
         </div>
       </SettingsCard>

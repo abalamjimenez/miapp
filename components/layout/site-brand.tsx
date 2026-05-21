@@ -1,17 +1,27 @@
-import { ROUTES } from "@/lib/routes";
-import { site } from "@/lib/site";
-import Link from "next/link";
+import { BrandLogoHomeLink } from "@/components/branding/brand-logo";
 
 type SiteBrandProps = {
   className?: string;
-  /** Si se omite, usa `site` síncrono (archivos) */
   logoText?: string;
+  accentColor?: string;
+  appName?: string;
 };
 
-export function SiteBrand({ className, logoText }: SiteBrandProps) {
+/** @deprecated Usa `BrandLogo` o `BrandLogoHomeLink`. Mantenido por compatibilidad. */
+export function SiteBrand({
+  className,
+  logoText,
+  accentColor,
+  appName,
+}: SiteBrandProps) {
   return (
-    <Link href={ROUTES.HOME} className={className}>
-      {logoText ?? site.branding.logoText}
-    </Link>
+    <BrandLogoHomeLink
+      className={className}
+      logoText={logoText}
+      accentColor={accentColor}
+      appName={appName}
+      variant="full"
+      size="md"
+    />
   );
 }

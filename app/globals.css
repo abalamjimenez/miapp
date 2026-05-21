@@ -66,3 +66,11 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* Fase 8B — acento runtime (--site-accent-* definidas en SiteBrandingProvider) */
+@layer components {
+  .accent-nav-link:hover {
+    background-color: var(--site-accent-hover);
+    color: var(--site-accent-color);
+  }
+}

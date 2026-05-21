@@ -42,6 +42,7 @@ export const businessPresets = {
   beauty_salon: {
     branding: {
       slogan: "Belleza, estilo y cuidado en un solo lugar",
+      accentColor: "#ec4899",
     },
     modules: {
       items: {
@@ -94,6 +95,7 @@ export const businessPresets = {
   restaurant: {
     branding: {
       slogan: "Sabores únicos para cada ocasión",
+      accentColor: "#f97316",
     },
     modules: {
       items: {
@@ -142,6 +144,7 @@ export const businessPresets = {
   ecommerce: {
     branding: {
       slogan: "Productos para todos",
+      accentColor: "#3b82f6",
     },
     modules: {
       items: {

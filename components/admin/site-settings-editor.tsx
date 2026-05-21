@@ -12,6 +12,7 @@ import {
   SiteSettingsResetPanel,
 } from "@/components/admin/site-settings-reset";
 import { SiteSettingsAdvancedTab } from "@/components/admin/site-settings-advanced-tab";
+import { SiteSettingsAccentField } from "@/components/admin/site-settings-accent-field";
 import { SiteSettingsBrandingPreview } from "@/components/admin/site-settings-branding-preview";
 import { SiteSettingsImpactWarning } from "@/components/admin/site-settings-impact-warning";
 import { SiteSettingsPresetsTab } from "@/components/admin/site-settings-presets-tab";
@@ -256,6 +257,24 @@ export function SiteSettingsEditor({
                   placeholder="Opcional"
                 />
               </SettingsField>
+              <SettingsField
+                id="logo_image_url"
+                label="Logo URL"
+                hint="Imagen pública http(s). Vacío = inicial con color de acento. Sin upload en esta fase."
+              >
+                <Input
+                  id="logo_image_url"
+                  name="logo_image_url"
+                  type="url"
+                  value={draft.logo_image_url}
+                  onChange={(e) =>
+                    setDraft((d) =>
+                      updateDraft(d, "logo_image_url", e.target.value),
+                    )
+                  }
+                  placeholder="https://ejemplo.com/logo.png"
+                />
+              </SettingsField>
               <SettingsField id="slogan" label="Slogan">
                 <Input
                   id="slogan"
@@ -267,6 +286,12 @@ export function SiteSettingsEditor({
                   placeholder="Opcional — vacío usa preset/archivo"
                 />
               </SettingsField>
+              <SiteSettingsAccentField
+                draft={draft}
+                onAccentChange={(value) =>
+                  setDraft((d) => updateDraft(d, "accent_color", value))
+                }
+              />
               <SiteSettingsBrandingPreview draft={draft} />
             </TabsContent>
 

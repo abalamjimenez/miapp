@@ -2,7 +2,7 @@
 
 import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
-import { Button } from "@/components/ui/button";
+import { AccentButton, AccentLink } from "@/components/branding/brand-accent";
 import {
   Card,
   CardContent,
@@ -84,18 +84,13 @@ export function ForgotPasswordForm({
                   />
                 </div>
                 {error && <p className="text-sm text-red-500">{error}</p>}
-                <Button type="submit" className="w-full" disabled={isLoading}>
+                <AccentButton type="submit" className="w-full" disabled={isLoading}>
                   {isLoading ? "Sending..." : "Send reset email"}
-                </Button>
+                </AccentButton>
               </div>
               <div className="mt-4 text-center text-sm">
                 Already have an account?{" "}
-                <Link
-                  href={ROUTES.LOGIN}
-                  className="underline underline-offset-4"
-                >
-                  Login
-                </Link>
+                <AccentLink href={ROUTES.LOGIN}>Login</AccentLink>
               </div>
             </form>
           </CardContent>

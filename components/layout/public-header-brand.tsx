@@ -1,9 +1,7 @@
 "use client";
 
-import { SiteBrand } from "@/components/layout/site-brand";
-import { useRuntimeSiteBranding } from "@/components/layout/site-branding-provider";
+import { BrandLogoHomeLink } from "@/components/branding/brand-logo";
 
 export function PublicHeaderBrand() {
-  const branding = useRuntimeSiteBranding();
-  return <SiteBrand className="font-semibold" logoText={branding.logoText} />;
+  return <BrandLogoHomeLink size="md" variant="full" />;
 }
