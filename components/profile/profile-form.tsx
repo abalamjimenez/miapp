@@ -1,0 +1,116 @@
+"use client";
+
+import { updateProfile, type UpdateProfileState } from "@/app/(app)/perfil/actions";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import type { Profile } from "@/types/profile";
+import { useActionState } from "react";
+
+const initialState: UpdateProfileState = {};
+
+type ProfileFormProps = {
+  email: string | null;
+  userId: string | null;
+  profile: Profile | null;
+};
+
+export function ProfileForm({ email, userId, profile }: ProfileFormProps) {
+  const [state, formAction, isPending] = useActionState(
+    updateProfile,
+    initialState,
+  );
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div>
+        <h1 className="text-3xl font-bold tracking-tight">Perfil</h1>
+        <p className="text-muted-foreground mt-2">
+          {profile
+            ? "Actualiza tu información personal."
+            : "Aún no tienes un perfil guardado. Completa el formulario para crearlo."}
+        </p>
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Cuenta</CardTitle>
+          <CardDescription>Datos de autenticación (solo lectura)</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid gap-2 sm:grid-cols-[120px_1fr] sm:items-center">
+            <Label className="text-muted-foreground">Email</Label>
+            <p className="text-sm">{email ?? "No disponible"}</p>
+          </div>
+          <div className="grid gap-2 sm:grid-cols-[120px_1fr] sm:items-start">
+            <Label className="text-muted-foreground">ID de usuario</Label>
+            <p className="font-mono text-xs break-all">
+              {userId ?? "No disponible"}
+            </p>
+          </div>
+          {profile?.role ? (
+            <div className="grid gap-2 sm:grid-cols-[120px_1fr] sm:items-center">
+              <Label className="text-muted-foreground">Rol</Label>
+              <p className="text-sm">{profile.role}</p>
+            </div>
+          ) : null}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Información personal</CardTitle>
+          <CardDescription>Campos editables de tu perfil</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form action={formAction} className="flex flex-col gap-6">
+            <div className="grid gap-2">
+              <Label htmlFor="full_name">Nombre completo</Label>
+              <Input
+                id="full_name"
+                name="full_name"
+                type="text"
+                placeholder="Tu nombre"
+                defaultValue={profile?.full_name ?? ""}
+                autoComplete="name"
+              />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="phone">Teléfono</Label>
+              <Input
+                id="phone"
+                name="phone"
+                type="tel"
+                placeholder="+34 600 000 000"
+                defaultValue={profile?.phone ?? ""}
+                autoComplete="tel"
+              />
+            </div>
+
+            {state.error ? (
+              <p className="text-sm text-destructive" role="alert">
+                {state.error}
+              </p>
+            ) : null}
+            {state.success ? (
+              <p className="text-sm text-green-600 dark:text-green-500" role="status">
+                Perfil guardado correctamente.
+              </p>
+            ) : null}
+
+            <Button type="submit" disabled={isPending} className="w-full sm:w-auto">
+              {isPending ? "Guardando…" : "Guardar cambios"}
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

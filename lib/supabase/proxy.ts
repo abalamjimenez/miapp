@@ -2,6 +2,40 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { hasEnvVars } from "../utils";
 
+const PUBLIC_PATHS = new Set([
+  "/",
+  "/login",
+  "/registro",
+  "/auth/login",
+  "/auth/sign-up",
+  "/auth/confirm",
+  "/auth/forgot-password",
+  "/auth/update-password",
+  "/auth/error",
+  "/auth/sign-up-success",
+]);
+
+const AUTH_ENTRY_PATHS = new Set([
+  "/login",
+  "/registro",
+  "/auth/login",
+  "/auth/sign-up",
+]);
+
+const PRIVATE_PATHS = new Set(["/dashboard", "/perfil", "/protected"]);
+
+function isPublicPath(pathname: string): boolean {
+  return PUBLIC_PATHS.has(pathname);
+}
+
+function isAuthEntryPath(pathname: string): boolean {
+  return AUTH_ENTRY_PATHS.has(pathname);
+}
+
+function isPrivatePath(pathname: string): boolean {
+  return PRIVATE_PATHS.has(pathname);
+}
+
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({
     request,
@@ -12,6 +46,8 @@ export async function updateSession(request: NextRequest) {
   if (!hasEnvVars) {
     return supabaseResponse;
   }
+
+  const pathname = request.nextUrl.pathname;
 
   // With Fluid compute, don't put this client in a global environment
   // variable. Always create a new one on each request.
@@ -47,16 +83,24 @@ export async function updateSession(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
   const user = data?.claims;
 
-  if (
-    request.nextUrl.pathname !== "/" &&
-    !user &&
-    !request.nextUrl.pathname.startsWith("/login") &&
-    !request.nextUrl.pathname.startsWith("/auth")
-  ) {
-    // no user, potentially respond by redirecting the user to the login page
+  if (user && isAuthEntryPath(pathname)) {
     const url = request.nextUrl.clone();
-    url.pathname = "/auth/login";
+    url.pathname = "/dashboard";
     return NextResponse.redirect(url);
+  }
+
+  if (!user) {
+    if (isPrivatePath(pathname)) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/login";
+      return NextResponse.redirect(url);
+    }
+
+    if (!isPublicPath(pathname)) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/login";
+      return NextResponse.redirect(url);
+    }
   }
 
   // IMPORTANT: You *must* return the supabaseResponse object as it is.
