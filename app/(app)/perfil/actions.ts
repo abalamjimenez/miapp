@@ -38,6 +38,7 @@ export async function updateProfile(
 
   const supabase = await createClient();
 
+  // Solo campos editables por el usuario; nunca actualizar role desde el cliente.
   const { error } = await supabase.from("profiles").upsert(
     {
       id: userId,

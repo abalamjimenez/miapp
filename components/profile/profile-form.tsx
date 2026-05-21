@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PageHeader } from "@/components/shared/page-header";
 import type { Profile } from "@/types";
+import type { UserRole } from "@/types/roles";
 import { useActionState } from "react";
 
 const initialState: UpdateProfileState = {};
@@ -21,9 +22,15 @@ type ProfileFormProps = {
   email: string | null;
   userId: string | null;
   profile: Profile | null;
+  roleDisplay: UserRole;
 };
 
-export function ProfileForm({ email, userId, profile }: ProfileFormProps) {
+export function ProfileForm({
+  email,
+  userId,
+  profile,
+  roleDisplay,
+}: ProfileFormProps) {
   const [state, formAction, isPending] = useActionState(
     updateProfile,
     initialState,
@@ -56,12 +63,13 @@ export function ProfileForm({ email, userId, profile }: ProfileFormProps) {
               {userId ?? "No disponible"}
             </p>
           </div>
-          {profile?.role ? (
-            <div className="grid gap-2 sm:grid-cols-[120px_1fr] sm:items-center">
-              <Label className="text-muted-foreground">Rol</Label>
-              <p className="text-sm">{profile.role}</p>
-            </div>
-          ) : null}
+          <div className="grid gap-2 sm:grid-cols-[120px_1fr] sm:items-center">
+            <Label className="text-muted-foreground">Rol</Label>
+            <p className="text-sm capitalize">{roleDisplay}</p>
+            <p className="sm:col-span-2 text-xs text-muted-foreground">
+              El rol solo puede cambiarse desde Supabase (no es editable aquí).
+            </p>
+          </div>
         </CardContent>
       </Card>
 

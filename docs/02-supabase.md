@@ -51,6 +51,18 @@ on conflict (id) do nothing;
 3. Debe aparecer una fila en `profiles` con el mismo `id` que `auth.users`.
 4. Edita nombre y teléfono en `/perfil`.
 
+## Roles admin
+
+Para dar acceso al panel `/admin`, asigna el rol en SQL:
+
+```sql
+update public.profiles
+set role = 'admin'
+where id = 'USER_ID';
+```
+
+Guía completa: [05-roles.md](./05-roles.md).
+
 ## Archivos que no debes cambiar sin motivo
 
 - `lib/supabase/client.ts`

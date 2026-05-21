@@ -1,7 +1,9 @@
 import { ProfileForm } from "@/components/profile/profile-form";
 import { createClient } from "@/lib/supabase/server";
 import { ROUTES } from "@/lib/routes";
+import { site } from "@/lib/site";
 import type { Profile } from "@/types";
+import { normalizeRole } from "@/types/roles";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
@@ -44,10 +46,20 @@ async function PerfilContent() {
     console.error("Error loading profile:", profileError.message);
   }
 
-  const profile = (profileData as Profile | null) ?? null;
+  const profile: Profile | null = profileData
+    ? {
+        ...(profileData as Profile),
+        role: normalizeRole(profileData.role ?? site.defaultRole),
+      }
+    : null;
 
   return (
-    <ProfileForm email={email} userId={userId} profile={profile} />
+    <ProfileForm
+      email={email}
+      userId={userId}
+      profile={profile}
+      roleDisplay={profile?.role ?? site.defaultRole}
+    />
   );
 }
 

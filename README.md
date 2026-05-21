@@ -9,7 +9,7 @@ Incluye autenticación, área privada, perfil editable y despliegue en Vercel.
 - **Next.js** (App Router) + **TypeScript** + **Tailwind CSS** + **shadcn/ui**
 - **Supabase Auth** con cookies (`@supabase/ssr`) y proxy de sesión
 - Rutas públicas: `/`, `/login`, `/registro`
-- Rutas privadas: `/dashboard`, `/perfil`
+- Rutas privadas: `/dashboard`, `/perfil`, `/items` (CRUD genérico), `/admin` (solo rol `admin`)
 - Tabla `public.profiles` con RLS y triggers
 - Server Action para actualizar perfil
 - Configuración central en `lib/site.ts` y `lib/routes.ts`
@@ -49,6 +49,7 @@ Edita `.env.local` con las credenciales de tu proyecto Supabase.
    - Site URL: tu dominio de producción (o `http://localhost:3000` en local)
    - Redirect URLs: `http://localhost:3000/**`, `https://tu-dominio.vercel.app/**`
 4. Ejecuta el SQL de perfiles: ver `supabase/profiles.sql` y la guía [docs/02-supabase.md](./docs/02-supabase.md).
+5. (Opcional) Ejecuta `supabase/items.sql` para el módulo CRUD en `/items` — [docs/06-crud-items.md](./docs/06-crud-items.md).
 
 ## Desarrollo local
 
@@ -97,6 +98,7 @@ components/
   auth/              # Formularios y botones de sesión
   layout/            # Header, sidebar, footer
   profile/           # Formulario de perfil
+  items/             # CRUD genérico (molde para productos, eventos, etc.)
   shared/            # Componentes reutilizables (PageHeader, etc.)
   ui/                # shadcn/ui
 lib/
@@ -106,6 +108,7 @@ lib/
 types/               # Tipos TypeScript
 supabase/
   profiles.sql       # Migración manual de perfiles
+  items.sql          # Migración manual del CRUD Items
 docs/                # Documentación
 ```
 
@@ -124,6 +127,8 @@ docs/                # Documentación
 - [02 — Supabase](./docs/02-supabase.md)
 - [03 — Deploy en Vercel](./docs/03-deploy-vercel.md)
 - [04 — Cómo adaptar la plantilla](./docs/04-como-adaptar-la-plantilla.md)
+- [05 — Roles user / admin](./docs/05-roles.md)
+- [06 — CRUD Items (molde genérico)](./docs/06-crud-items.md)
 
 ## Licencia
 

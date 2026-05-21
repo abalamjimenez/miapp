@@ -8,6 +8,8 @@ export const ROUTES = {
   REGISTER: "/registro",
   DASHBOARD: "/dashboard",
   PROFILE: "/perfil",
+  ADMIN: "/admin",
+  ITEMS: "/items",
 } as const;
 
 export type AppRoute = (typeof ROUTES)[keyof typeof ROUTES];
