@@ -13,6 +13,7 @@ import {
 } from "@/components/admin/site-settings-reset";
 import { SiteSettingsAdvancedTab } from "@/components/admin/site-settings-advanced-tab";
 import { SiteSettingsAccentField } from "@/components/admin/site-settings-accent-field";
+import { SiteSettingsLogoUpload } from "@/components/admin/site-settings-logo-upload";
 import { SiteSettingsBrandingPreview } from "@/components/admin/site-settings-branding-preview";
 import { SiteSettingsImpactWarning } from "@/components/admin/site-settings-impact-warning";
 import { SiteSettingsPresetsTab } from "@/components/admin/site-settings-presets-tab";
@@ -257,10 +258,17 @@ export function SiteSettingsEditor({
                   placeholder="Opcional"
                 />
               </SettingsField>
+              <SiteSettingsLogoUpload
+                draft={draft}
+                onLogoUrlChange={(url) =>
+                  setDraft((d) => updateDraft(d, "logo_image_url", url))
+                }
+              />
+
               <SettingsField
                 id="logo_image_url"
                 label="Logo URL"
-                hint="Imagen pública http(s). Vacío = inicial con color de acento. Sin upload en esta fase."
+                hint="Se rellena al subir un archivo o puedes pegar una URL externa. Vacío = inicial."
               >
                 <Input
                   id="logo_image_url"

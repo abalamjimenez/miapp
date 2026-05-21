@@ -183,7 +183,24 @@ Columna `logo_image_url` en `public.site_settings` (migración: `supabase/site-s
 
 **Preview:** reacciona al draft sin guardar. **Runtime:** `getRuntimeSiteBranding().logoImageUrl`.
 
-**Próximo (8C.2B):** upload a Supabase Storage y autogenerar URL (sin pegar manualmente).
+### Upload a Storage (Fase 8C.2B)
+
+Bucket existente **`branding`** (público, 2 MB, `image/*`).
+
+| Paso | Qué ocurre |
+|------|------------|
+| 1 | Admin elige archivo en pestaña Branding |
+| 2 | `uploadBrandLogo()` → Supabase Storage (sesión admin, sin service role) |
+| 3 | URL pública en `logo_image_url` del draft |
+| 4 | **Guardar configuración** → persiste en `site_settings` |
+
+Helpers: `lib/storage/branding-storage.ts`, `lib/storage/branding-storage-client.ts`.
+
+SQL RLS: `supabase/branding-storage.sql` (lectura pública, escritura solo `is_admin()`).
+
+Validaciones cliente: PNG/JPEG/WebP/SVG, máx. 2 MB. Preview local mientras sube; `BrandLogo` con fallback si la URL falla.
+
+Al subir un logo nuevo desde Storage, se intenta borrar el archivo anterior del mismo bucket (opcional).
 
 ### Presets
 
@@ -265,6 +282,8 @@ Ejecuta **`supabase/site-settings.sql`** si aún no lo hiciste.
 | `components/admin/site-settings-advanced-tab.tsx` | Pestaña Avanzado |
 | `lib/accent-color.ts` | Resolución y validación HEX |
 | `components/branding/brand-accent.tsx` | AccentButton, AccentLink, AccentBadge, AccentNavLink |
+| `lib/storage/branding-storage-client.ts` | Upload al bucket `branding` |
+| `components/admin/site-settings-logo-upload.tsx` | Input file + preview |
 | `lib/brand-logo.ts` | `getBrandInitial()` |
 | `components/branding/brand-logo.tsx` | `BrandLogo`, `BrandLogoHomeLink` |
 | `lib/accent-styles.ts` | Estilos y contraste |
