@@ -11,7 +11,8 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import type { Profile } from "@/types/profile";
+import { PageHeader } from "@/components/shared/page-header";
+import type { Profile } from "@/types";
 import { useActionState } from "react";
 
 const initialState: UpdateProfileState = {};
@@ -30,14 +31,14 @@ export function ProfileForm({ email, userId, profile }: ProfileFormProps) {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">Perfil</h1>
-        <p className="text-muted-foreground mt-2">
-          {profile
+      <PageHeader
+        title="Perfil"
+        description={
+          profile
             ? "Actualiza tu información personal."
-            : "Aún no tienes un perfil guardado. Completa el formulario para crearlo."}
-        </p>
-      </div>
+            : "Aún no tienes un perfil guardado. Completa el formulario para crearlo."
+        }
+      />
 
       <Card>
         <CardHeader>

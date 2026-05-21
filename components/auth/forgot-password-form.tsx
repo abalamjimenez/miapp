@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { ROUTES } from "@/lib/routes";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -90,7 +91,7 @@ export function ForgotPasswordForm({
               <div className="mt-4 text-center text-sm">
                 Already have an account?{" "}
                 <Link
-                  href="/login"
+                  href={ROUTES.LOGIN}
                   className="underline underline-offset-4"
                 >
                   Login

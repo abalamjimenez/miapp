@@ -1,6 +1,7 @@
 import { ProfileForm } from "@/components/profile/profile-form";
 import { createClient } from "@/lib/supabase/server";
-import type { Profile } from "@/types/profile";
+import { ROUTES } from "@/lib/routes";
+import type { Profile } from "@/types";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
@@ -20,7 +21,7 @@ async function PerfilContent() {
     await supabase.auth.getClaims();
 
   if (claimsError || !claimsData?.claims) {
-    redirect("/login");
+    redirect(ROUTES.LOGIN);
   }
 
   const claims = claimsData.claims;
@@ -28,7 +29,7 @@ async function PerfilContent() {
   const userId = typeof claims.sub === "string" ? claims.sub : null;
 
   if (!userId) {
-    redirect("/login");
+    redirect(ROUTES.LOGIN);
   }
 
   const { data: profileData, error: profileError } = await supabase

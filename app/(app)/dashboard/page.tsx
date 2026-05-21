@@ -1,3 +1,5 @@
+import { PageHeader } from "@/components/shared/page-header";
+import { site } from "@/lib/site";
 import { createClient } from "@/lib/supabase/server";
 import { Suspense } from "react";
 
@@ -19,18 +21,20 @@ async function DashboardContent() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
-        <p className="text-muted-foreground mt-2">
-          Bienvenido a tu área privada.
-          {email ? ` Has iniciado sesión como ${email}.` : ""}
-        </p>
-      </div>
+      <PageHeader
+        title={site.dashboardTitle}
+        description={
+          email
+            ? `Bienvenido a tu área privada. Has iniciado sesión como ${email}.`
+            : "Bienvenido a tu área privada."
+        }
+      />
 
       <div className="rounded-lg border bg-card p-6 text-card-foreground shadow-sm">
         <p className="text-sm text-muted-foreground">
-          Desde aquí podrás acceder a las secciones principales de la
-          aplicación. Usa el menú lateral para ir a tu perfil o cerrar sesión.
+          Desde aquí podrás acceder a las secciones principales de{" "}
+          {site.appName}. Usa el menú lateral para ir a tu perfil o cerrar
+          sesión.
         </p>
       </div>
     </div>
