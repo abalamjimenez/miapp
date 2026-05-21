@@ -14,6 +14,7 @@ export function HomeHeroBrand({ branding }: HomeHeroBrandProps) {
         logoText={branding.logoText}
         appName={branding.appName}
         accentColor={branding.accentColor}
+        logoImageUrl={branding.logoImageUrl}
         size="lg"
         variant="full"
         href={null}

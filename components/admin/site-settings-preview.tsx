@@ -1,6 +1,7 @@
 "use client";
 
 import { AccentColorSwatch } from "@/components/branding/brand-accent";
+import { LOGO_SIZE_LABELS } from "@/lib/brand-logo";
 import { SettingsCard } from "@/components/admin/settings-card";
 import {
   buildPreviewBusinessState,
@@ -110,6 +111,11 @@ export function SiteSettingsPreviewPanel({
             label="logo_image_url"
             currentValue={current.config.branding.logoImageUrl ?? "—"}
             previewValue={preview.config.branding.logoImageUrl ?? "—"}
+          />
+          <PreviewRow
+            label="logo_size"
+            currentValue={LOGO_SIZE_LABELS[current.config.branding.logoSize]}
+            previewValue={LOGO_SIZE_LABELS[preview.config.branding.logoSize]}
           />
           <PreviewRow
             label="slogan"

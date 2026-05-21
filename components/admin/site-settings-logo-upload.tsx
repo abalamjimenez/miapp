@@ -129,7 +129,7 @@ export function SiteSettingsLogoUpload({
           appName={previewConfig.appName}
           accentColor={previewConfig.branding.accentColor}
           logoImageUrl={displayLogoUrl}
-          size="lg"
+          logoSize={previewConfig.branding.logoSize}
           variant="compact"
           href={null}
         />

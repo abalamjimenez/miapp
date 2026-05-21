@@ -3,6 +3,7 @@ import {
   DEFAULT_BUSINESS_TYPE,
   isBusinessPresetKey,
 } from "@/lib/business-presets";
+import { DEFAULT_LOGO_SIZE } from "@/lib/brand-logo";
 import { siteConfig } from "@/lib/site-config";
 import type { ResolvedSiteConfig } from "@/types/site-settings";
 import type {
@@ -41,6 +42,7 @@ export function buildResolvedBusinessState(config: SiteConfigLike) {
         slogan,
         accentColor,
         logoImageUrl: branding.logoImageUrl ?? null,
+        logoSize: branding.logoSize ?? DEFAULT_LOGO_SIZE,
       },
     },
     modules: {
@@ -72,6 +74,7 @@ const fileBusinessState = buildResolvedBusinessState({
     accentColor: businessPresets[resolveBusinessPresetKey(siteConfig.business.type)]
       .branding.accentColor,
     logoImageUrl: null,
+    logoSize: DEFAULT_LOGO_SIZE,
   },
 });
 

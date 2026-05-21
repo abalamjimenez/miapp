@@ -1,5 +1,6 @@
 "use client";
 
+import { DEFAULT_LOGO_SIZE } from "@/lib/brand-logo";
 import { getPresetAccentColor } from "@/lib/accent-color";
 import { getAccentCssVariables } from "@/lib/accent-styles";
 import { site } from "@/lib/site";
@@ -19,6 +20,7 @@ function syncFallbackBranding(): RuntimeSiteBranding {
     slogan: site.branding.slogan ?? "",
     accentColor: getPresetAccentColor(site.business.type),
     logoImageUrl: null,
+    logoSize: DEFAULT_LOGO_SIZE,
   };
 }
 

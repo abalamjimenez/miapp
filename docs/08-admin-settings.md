@@ -202,6 +202,14 @@ Validaciones cliente: PNG/JPEG/WebP/SVG, máx. 2 MB. Preview local mientras sube
 
 Al subir un logo nuevo desde Storage, se intenta borrar el archivo anterior del mismo bucket (opcional).
 
+### Tamaño del logo (Fase 8C.3)
+
+Columna `logo_size` (`supabase/site-settings-8c3-logo-size.sql`). Valores: `sm` (32px), `md` (40px), `lg` (56px), `xl` (72px). Default: **md**.
+
+Resolución: DB → fallback archivo → `md`. `BrandLogo` usa `logoSize` del runtime si no se pasa `size` explícito (el hero público sigue forzando `lg`).
+
+Selector en pestaña Branding; preview lateral reacciona al instante.
+
 ### Presets
 
 `lib/business-presets.ts` → `branding.accentColor` por tipo de negocio.
@@ -220,7 +228,7 @@ Componentes: `components/ui/tabs.tsx`, `site-settings-editor.tsx`, `site-setting
 |---------|-----------|
 | General | `app_name`*, `app_short_name`, `app_description`, `app_url` |
 | Negocio | `business_type`*, `business_name`, `business_category` |
-| Branding | `logo_text`, `logo_image_url`, `slogan`, `accent_color` (HEX `#rrggbb`) |
+| Branding | `logo_text`, `logo_image_url`, `logo_size`, `slogan`, `accent_color` (HEX `#rrggbb`) |
 
 \* Obligatorios en el formulario.
 

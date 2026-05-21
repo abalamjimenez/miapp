@@ -15,7 +15,7 @@ Incluye autenticación, área privada, perfil editable y despliegue en Vercel.
 - Configuración híbrida: archivos + `public.site_settings`; branding, metadata, menú, `/items` y `/dashboard` en runtime (6C)
 - Admins editan por pestañas (7D), previsualizan (7B), confirman cambios importantes (7C), configuran color de acento (8A) o restauran config en `/admin/settings`
 - Color de acento runtime en dashboard, CRUD, sidebar y auth (`AccentButton`, CSS `--site-accent-color`) — Fase 8B
-- Logo `BrandLogo` (inicial, URL o upload a Storage bucket `branding`) — Fases 8C.1–8C.2B
+- Logo `BrandLogo` (inicial, URL o upload a Storage bucket `branding`; tamaño `logo_size` sm/md/lg/xl desde admin) — Fases 8C.1–8C.3
 - `lib/site-config.ts`, `lib/business-presets.ts`, `lib/business-config.ts`, `lib/site-settings.ts`
 - **Presets por negocio** (`beauty_salon`, `restaurant`, `ecommerce`) activados con `site.business.type`
 - Formulario del CRUD `items` 100% dinámico desde `moduleFields.items` (labels y campos según preset)
@@ -127,6 +127,7 @@ supabase/
   site-settings-8a-accent-color.sql  # Columna accent_color
   site-settings-8c2a-logo-image-url.sql  # Columna logo_image_url
   branding-storage.sql                 # RLS bucket Storage branding
+  site-settings-8c3-logo-size.sql      # Columna logo_size
 docs/                # Documentación
 ```
 

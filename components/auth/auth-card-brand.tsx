@@ -12,7 +12,8 @@ export function AuthCardBrand() {
         logoText={branding.logoText}
         appName={branding.appName}
         accentColor={branding.accentColor}
-        size="lg"
+        logoImageUrl={branding.logoImageUrl}
+        logoSize={branding.logoSize}
         variant="compact"
         href={null}
       />

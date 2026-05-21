@@ -43,7 +43,8 @@ export function DashboardOverview({
               logoText={branding.logoText}
               appName={branding.appName}
               accentColor={branding.accentColor}
-              size="sm"
+              logoImageUrl={branding.logoImageUrl}
+              logoSize={branding.logoSize}
               variant="compact"
               href={null}
             />

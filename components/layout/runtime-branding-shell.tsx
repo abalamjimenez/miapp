@@ -1,4 +1,5 @@
 import { SiteBrandingProvider } from "@/components/layout/site-branding-provider";
+import { DEFAULT_LOGO_SIZE } from "@/lib/brand-logo";
 import { getPresetAccentColor } from "@/lib/accent-color";
 import { getRuntimeSiteBranding } from "@/lib/runtime-site";
 import { site } from "@/lib/site";
@@ -15,6 +16,7 @@ function syncFallbackBranding(): RuntimeSiteBranding {
     slogan: site.branding.slogan ?? "",
     accentColor: getPresetAccentColor(site.business.type),
     logoImageUrl: null,
+    logoSize: DEFAULT_LOGO_SIZE,
   };
 }
 

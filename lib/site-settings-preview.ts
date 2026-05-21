@@ -1,5 +1,5 @@
 import { resolveAccentColor } from "@/lib/accent-color";
-import { normalizeLogoImageUrl } from "@/lib/brand-logo";
+import { normalizeLogoImageUrl, resolveLogoSize } from "@/lib/brand-logo";
 import { buildResolvedBusinessState } from "@/lib/business-config";
 import { siteConfig } from "@/lib/site-config";
 import type { ItemsModuleConfig } from "@/types/business";
@@ -19,6 +19,7 @@ export type SiteSettingsDraft = {
   slogan: string;
   accent_color: string;
   logo_image_url: string;
+  logo_size: string;
 };
 
 export type SiteSettingsPreviewState = {
@@ -45,6 +46,7 @@ export function draftFromResolvedConfig(
     slogan: config.branding.slogan ?? "",
     accent_color: config.branding.accentColor,
     logo_image_url: config.branding.logoImageUrl ?? "",
+    logo_size: config.branding.logoSize,
   };
 }
 
@@ -88,6 +90,7 @@ export function buildPreviewConfigFromDraft(
         businessType,
       }),
       logoImageUrl: normalizeLogoImageUrl(draft.logo_image_url),
+      logoSize: resolveLogoSize(draft.logo_size),
     },
   };
 }

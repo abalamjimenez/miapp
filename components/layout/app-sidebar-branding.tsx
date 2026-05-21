@@ -18,6 +18,7 @@ export async function AppSidebarBranding() {
       appName={branding.appName}
       accentColor={branding.accentColor}
       logoImageUrl={branding.logoImageUrl}
+      logoSize={branding.logoSize}
       privateNavItems={runtime.privateNavItems}
       adminNavItems={runtime.adminNavItems}
       showAdmin={!!showAdmin}

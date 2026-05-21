@@ -1,6 +1,7 @@
 "use client";
 
 import { BrandLogo } from "@/components/branding/brand-logo";
+import type { BrandLogoSize } from "@/lib/brand-logo";
 import { AccentNavLink } from "@/components/branding/brand-accent";
 import { LogoutButton } from "@/components/auth/logout-button";
 import type { RuntimeNavItem } from "@/types/runtime-business";
@@ -10,6 +11,7 @@ type AppSidebarNavProps = {
   appName: string;
   accentColor: string;
   logoImageUrl?: string | null;
+  logoSize: BrandLogoSize;
   privateNavItems: RuntimeNavItem[];
   adminNavItems: RuntimeNavItem[];
   showAdmin: boolean;
@@ -20,6 +22,7 @@ export function AppSidebarNav({
   appName,
   accentColor,
   logoImageUrl,
+  logoSize,
   privateNavItems,
   adminNavItems,
   showAdmin,
@@ -33,7 +36,7 @@ export function AppSidebarNav({
             appName={appName}
             accentColor={accentColor}
             logoImageUrl={logoImageUrl}
-            size="sm"
+            logoSize={logoSize}
             variant="full"
             href={null}
           />

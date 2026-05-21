@@ -21,7 +21,6 @@ export function SiteBrand({
       accentColor={accentColor}
       appName={appName}
       variant="full"
-      size="md"
     />
   );
 }

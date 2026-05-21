@@ -18,6 +18,7 @@ create table if not exists public.site_settings (
   slogan text,
   accent_color text,
   logo_image_url text,
+  logo_size text,
 
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),

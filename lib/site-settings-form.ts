@@ -1,4 +1,5 @@
 import { isValidHexColor, normalizeHexColor } from "@/lib/accent-color";
+import { resolveLogoSize } from "@/lib/brand-logo";
 import { BUSINESS_TYPES, type BusinessType } from "@/types/business";
 import type { SiteSettingsInsert } from "@/types/site-settings";
 
@@ -14,6 +15,7 @@ export type SiteSettingsFormPayload = {
   slogan: string | null;
   accent_color: string | null;
   logo_image_url: string | null;
+  logo_size: string | null;
 };
 
 function parseOptionalString(value: FormDataEntryValue | null): string | null {
@@ -109,6 +111,8 @@ export function parseSiteSettingsForm(
     };
   }
 
+  const logoSize = resolveLogoSize(parseOptionalString(formData.get("logo_size")));
+
   return {
     ok: true,
     data: {
@@ -123,6 +127,7 @@ export function parseSiteSettingsForm(
       slogan: parseOptionalString(formData.get("slogan")),
       accent_color: accentRaw ? normalizeHexColor(accentRaw) : null,
       logo_image_url: logoImageUrl.value,
+      logo_size: logoSize,
     },
   };
 }
@@ -142,5 +147,6 @@ export function formPayloadToRow(
     slogan: data.slogan,
     accent_color: data.accent_color,
     logo_image_url: data.logo_image_url,
+    logo_size: data.logo_size,
   };
 }

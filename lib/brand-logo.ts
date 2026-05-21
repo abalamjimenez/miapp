@@ -21,9 +21,32 @@ export const BRAND_LOGO_SIZES = {
   sm: { box: 32, initial: "text-sm", label: "text-sm" },
   md: { box: 40, initial: "text-base", label: "text-sm" },
   lg: { box: 56, initial: "text-xl", label: "text-lg" },
+  xl: { box: 72, initial: "text-2xl", label: "text-xl" },
 } as const;
 
+export const LOGO_SIZE_VALUES = ["sm", "md", "lg", "xl"] as const;
+
 export type BrandLogoSize = keyof typeof BRAND_LOGO_SIZES;
+
+export const DEFAULT_LOGO_SIZE: BrandLogoSize = "md";
+
+export const LOGO_SIZE_LABELS: Record<BrandLogoSize, string> = {
+  sm: "Pequeño",
+  md: "Mediano",
+  lg: "Grande",
+  xl: "Extra grande",
+};
+
+/** DB / formulario → tamaño válido (Fase 8C.3). */
+export function resolveLogoSize(value?: string | null): BrandLogoSize {
+  if (
+    value &&
+    LOGO_SIZE_VALUES.includes(value as (typeof LOGO_SIZE_VALUES)[number])
+  ) {
+    return value as BrandLogoSize;
+  }
+  return DEFAULT_LOGO_SIZE;
+}
 
 /** Valida y normaliza URL de logo (solo http/https). */
 export function normalizeLogoImageUrl(value?: string | null): string | null {

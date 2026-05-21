@@ -35,7 +35,7 @@ export function SiteSettingsBrandingPreview({
         appName={config.appName}
         accentColor={accentColor}
         logoImageUrl={config.branding.logoImageUrl}
-        size="lg"
+        logoSize={config.branding.logoSize}
         variant="full"
         href={null}
       />

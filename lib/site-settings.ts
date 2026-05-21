@@ -1,7 +1,7 @@
 import "server-only";
 
 import { resolveAccentColor } from "@/lib/accent-color";
-import { normalizeLogoImageUrl } from "@/lib/brand-logo";
+import { DEFAULT_LOGO_SIZE, normalizeLogoImageUrl, resolveLogoSize } from "@/lib/brand-logo";
 import { buildResolvedBusinessState } from "@/lib/business-config";
 import { siteConfig } from "@/lib/site-config";
 import { createClient } from "@/lib/supabase/server";
@@ -26,6 +26,7 @@ const DB_OVERRIDE_KEYS: (keyof SiteSettings)[] = [
   "slogan",
   "accent_color",
   "logo_image_url",
+  "logo_size",
 ];
 
 function fileConfigToResolved(): ResolvedSiteConfig {
@@ -54,6 +55,7 @@ function fileConfigToResolved(): ResolvedSiteConfig {
         businessType,
       }),
       logoImageUrl: null,
+      logoSize: DEFAULT_LOGO_SIZE,
     },
   };
 }
@@ -90,6 +92,7 @@ function mergeWithDatabaseRow(row: SiteSettings): ResolvedSiteConfig {
         businessType,
       }),
       logoImageUrl: normalizeLogoImageUrl(row.logo_image_url),
+      logoSize: resolveLogoSize(row.logo_size ?? file.branding.logoSize),
     },
   };
 }

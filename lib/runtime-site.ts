@@ -26,6 +26,7 @@ export const getRuntimeSiteBranding = cache(
       slogan: site.branding.slogan ?? "",
       accentColor: site.branding.accentColor,
       logoImageUrl: site.branding.logoImageUrl ?? null,
+      logoSize: site.branding.logoSize,
     };
   },
 );

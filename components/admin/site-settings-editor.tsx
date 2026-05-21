@@ -20,6 +20,10 @@ import { SiteSettingsPresetsTab } from "@/components/admin/site-settings-presets
 import { SiteSettingsPreviewPanel } from "@/components/admin/site-settings-preview";
 import { SiteSettingsSaveConfirmDialog } from "@/components/admin/site-settings-save-confirm";
 import {
+  LOGO_SIZE_LABELS,
+  LOGO_SIZE_VALUES,
+} from "@/lib/brand-logo";
+import {
   selectClassName,
   SettingsField,
   textareaClassName,
@@ -264,6 +268,28 @@ export function SiteSettingsEditor({
                   setDraft((d) => updateDraft(d, "logo_image_url", url))
                 }
               />
+
+              <SettingsField
+                id="logo_size"
+                label="Tamaño del logo"
+                hint="Afecta sidebar, header, auth y dashboard. El hero público sigue en tamaño grande."
+              >
+                <select
+                  id="logo_size"
+                  name="logo_size"
+                  value={draft.logo_size}
+                  onChange={(e) =>
+                    setDraft((d) => updateDraft(d, "logo_size", e.target.value))
+                  }
+                  className={selectClassName}
+                >
+                  {LOGO_SIZE_VALUES.map((value) => (
+                    <option key={value} value={value}>
+                      {LOGO_SIZE_LABELS[value]}
+                    </option>
+                  ))}
+                </select>
+              </SettingsField>
 
               <SettingsField
                 id="logo_image_url"

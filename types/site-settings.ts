@@ -1,3 +1,4 @@
+import type { BrandLogoSize } from "@/lib/brand-logo";
 import type { UserRole } from "@/types/roles";
 
 export type SiteSettings = {
@@ -14,6 +15,7 @@ export type SiteSettings = {
   slogan: string | null;
   accent_color: string | null;
   logo_image_url: string | null;
+  logo_size: string | null;
   created_at: string;
   updated_at: string;
 };
@@ -31,6 +33,7 @@ export type SiteSettingsInsert = {
   slogan?: string | null;
   accent_color?: string | null;
   logo_image_url?: string | null;
+  logo_size?: string | null;
 };
 
 export type SiteSettingsUpdate = SiteSettingsInsert;
@@ -55,6 +58,7 @@ export type ResolvedSiteConfig = {
     slogan?: string;
     accentColor: string;
     logoImageUrl?: string | null;
+    logoSize: BrandLogoSize;
   };
 };
 

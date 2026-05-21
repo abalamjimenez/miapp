@@ -3,8 +3,10 @@
 import { useRuntimeSiteBranding } from "@/components/layout/site-branding-provider";
 import {
   BRAND_LOGO_SIZES,
+  DEFAULT_LOGO_SIZE,
   getBrandInitial,
   normalizeLogoImageUrl,
+  resolveLogoSize,
   type BrandLogoSize,
 } from "@/lib/brand-logo";
 import {
@@ -24,6 +26,9 @@ export type BrandLogoProps = {
   appName?: string;
   accentColor?: string;
   logoImageUrl?: string | null;
+  /** Tamaño configurado (8C.3). Si se omite `size`, usa runtime o este valor. */
+  logoSize?: BrandLogoSize;
+  /** Anula `logoSize` / runtime (p. ej. hero fijo en `lg`). */
   size?: BrandLogoSize;
   variant?: BrandLogoVariant;
   shape?: BrandLogoShape;
@@ -47,6 +52,7 @@ function useBrandLogoResolved(props: BrandLogoProps) {
       props.accentColor ?? runtime.accentColor,
     ),
     logoImageUrl: normalizeLogoImageUrl(explicitUrl),
+    logoSize: resolveLogoSize(props.logoSize ?? runtime.logoSize),
   };
 }
 
@@ -110,7 +116,8 @@ export function BrandLogo({
   appName: appNameProp,
   accentColor: accentColorProp,
   logoImageUrl: logoImageUrlProp,
-  size = "md",
+  logoSize: logoSizeProp,
+  size: sizeProp,
   variant = "full",
   shape = "circle",
   showText,
@@ -123,8 +130,10 @@ export function BrandLogo({
     appName: appNameProp,
     accentColor: accentColorProp,
     logoImageUrl: logoImageUrlProp,
+    logoSize: logoSizeProp,
   });
 
+  const size = sizeProp ?? resolved.logoSize ?? DEFAULT_LOGO_SIZE;
   const initial = getBrandInitial(resolved.logoText, resolved.appName);
   const displayText = resolved.logoText || resolved.appName;
   const showLabel = showText ?? variant === "full";
@@ -183,14 +192,12 @@ export function BrandLogo({
 /** Logo + enlace al inicio (header público). */
 export function BrandLogoHomeLink({
   className,
-  size = "md",
   variant = "full",
   ...props
 }: Omit<BrandLogoProps, "href">) {
   return (
     <BrandLogo
       href={ROUTES.HOME}
-      size={size}
       variant={variant}
       className={className}
       {...props}
