@@ -1,4 +1,7 @@
-import { AppSidebar } from "@/components/layout/app-sidebar";
+import {
+  AppSidebarBranding,
+  AppSidebarFallback,
+} from "@/components/layout/app-sidebar-branding";
 import { ROUTES } from "@/lib/routes";
 import { createClient } from "@/lib/supabase/server";
 import Link from "next/link";
@@ -7,8 +10,11 @@ import { Suspense } from "react";
 
 function AppShellFallback() {
   return (
-    <div className="min-h-screen flex items-center justify-center p-8">
-      <p className="text-sm text-muted-foreground">Cargando…</p>
+    <div className="min-h-screen flex flex-col md:flex-row">
+      <AppSidebarFallback />
+      <div className="flex-1 flex items-center justify-center p-8">
+        <p className="text-sm text-muted-foreground">Cargando…</p>
+      </div>
     </div>
   );
 }
@@ -27,7 +33,9 @@ async function AuthenticatedAppShell({
 
   return (
     <div className="min-h-screen flex flex-col md:flex-row">
-      <AppSidebar />
+      <Suspense fallback={<AppSidebarFallback />}>
+        <AppSidebarBranding />
+      </Suspense>
       <div className="flex-1 flex flex-col">
         <header className="border-b border-border px-6 py-4">
           <Link

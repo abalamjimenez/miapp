@@ -6,25 +6,89 @@ import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import {
+  formatItemFieldDisplayValue,
+  getItemFieldValue,
+} from "@/lib/item-field-utils";
+import type { ItemsModuleConfig } from "@/types/business";
 import type { Item } from "@/types/item";
-import { useState } from "react";
+import type { ModuleFieldConfig } from "@/types/module-field";
+import { useMemo, useState } from "react";
 
 type ItemsListProps = {
   items: Item[];
+  itemsModule: ItemsModuleConfig;
+  moduleFields: ModuleFieldConfig[];
 };
 
-export function ItemsList({ items }: ItemsListProps) {
+function ItemCardDetails({
+  item,
+  detailFields,
+}: {
+  item: Item;
+  detailFields: ModuleFieldConfig[];
+}) {
+  const rows = detailFields
+    .map((field) => {
+      const rawValue = getItemFieldValue(item, field.name);
+      const value = formatItemFieldDisplayValue(field, rawValue, {
+        forList: true,
+      });
+      if (!value) return null;
+      return { field, value };
+    })
+    .filter(Boolean) as { field: ModuleFieldConfig; value: string }[];
+
+  if (rows.length === 0) {
+    return null;
+  }
+
+  return (
+    <CardContent className="space-y-3">
+      {rows.map(({ field, value }) => (
+        <div key={field.name}>
+          <p className="text-xs font-medium text-muted-foreground">
+            {field.label}
+          </p>
+          <p className="text-sm text-muted-foreground whitespace-pre-wrap">
+            {value}
+          </p>
+        </div>
+      ))}
+    </CardContent>
+  );
+}
+
+export function ItemsList({
+  items,
+  itemsModule: m,
+  moduleFields,
+}: ItemsListProps) {
   const [editingId, setEditingId] = useState<string | null>(null);
+
+  const { listFields, titleField, detailFields } = useMemo(() => {
+    const list = moduleFields.filter((field) => field.showInList);
+    const title =
+      list.find((field) => field.name === "title") ?? list[0];
+    const details = list.filter(
+      (field) => field.name !== title?.name && field.persisted,
+    );
+    return {
+      listFields: list,
+      titleField: title,
+      detailFields: details,
+    };
+  }, [moduleFields]);
 
   if (items.length === 0) {
     return (
       <Card>
-        <CardContent className="py-10 text-center text-sm text-muted-foreground">
-          No tienes items todavía. Crea el primero con el formulario de arriba.
+        <CardContent className="py-10 text-center space-y-2">
+          <p className="text-sm font-medium">{m.emptyTitle}</p>
+          <p className="text-sm text-muted-foreground">{m.emptyDescription}</p>
         </CardContent>
       </Card>
     );
@@ -38,6 +102,8 @@ export function ItemsList({ items }: ItemsListProps) {
             key={item.id}
             mode="edit"
             item={item}
+            itemsModule={m}
+            moduleFields={moduleFields}
             onCancelEdit={() => setEditingId(null)}
           />
         ) : (
@@ -45,10 +111,10 @@ export function ItemsList({ items }: ItemsListProps) {
             <CardHeader className="pb-2">
               <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                 <div>
-                  <CardTitle className="text-lg">{item.title}</CardTitle>
-                  <CardDescription className="capitalize mt-1">
-                    {item.status}
-                  </CardDescription>
+                  <CardTitle className="text-lg">
+                    {getItemFieldValue(item, titleField?.name ?? "title") ||
+                      item.title}
+                  </CardTitle>
                 </div>
                 <div className="flex gap-2 shrink-0">
                   <Button
@@ -57,24 +123,18 @@ export function ItemsList({ items }: ItemsListProps) {
                     size="sm"
                     onClick={() => setEditingId(item.id)}
                   >
-                    Editar
+                    {m.actions.edit}
                   </Button>
                   <form action={deleteItem}>
                     <input type="hidden" name="id" value={item.id} />
                     <Button type="submit" variant="destructive" size="sm">
-                      Eliminar
+                      {m.actions.delete}
                     </Button>
                   </form>
                 </div>
               </div>
             </CardHeader>
-            {item.description ? (
-              <CardContent>
-                <p className="text-sm text-muted-foreground whitespace-pre-wrap">
-                  {item.description}
-                </p>
-              </CardContent>
-            ) : null}
+            <ItemCardDetails item={item} detailFields={detailFields} />
           </Card>
         ),
       )}

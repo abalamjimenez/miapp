@@ -21,33 +21,65 @@ Opcional:
 |----------|-------------|
 | `NEXT_PUBLIC_APP_URL` | URL pública de la app (metadata, enlaces absolutos) |
 
-## 2. Configuración de la app (`lib/site.ts`)
+## 2. Identidad de la instancia (`lib/site-config.ts`)
+
+Marca, URL y **tipo de negocio** (activa un preset):
 
 ```ts
-export const site = {
-  appName: "MiApp",           // Nombre en header, landing, metadata
-  appDescription: "...",      // Subtítulo y SEO
-  appUrl: "...",              // URL base (producción o local)
-  dashboardTitle: "Dashboard", // Título del panel privado
-  defaultRole: "user",        // Rol por defecto en profiles (futuro)
+export const siteConfig = {
+  appName: "NailsByShecc",
+  appDescription: "...",
+  business: {
+    type: "beauty_salon", // restaurant | ecommerce | …
+    name: "NailsByShecc",
+    category: "Belleza y cuidado personal",
+  },
+  branding: { logoText: "NailsByShecc" },
 };
 ```
 
-## 3. Rutas (`lib/routes.ts`)
+`import { site } from "@/lib/site"` expone `site` ya resuelto (slogan del preset salvo override opcional en `branding.slogan`).
+
+## 3. Presets de negocio (`lib/business-presets.ts`)
+
+Textos del CRUD, campos del formulario y slogan por `business.type`:
+
+| Tipo | Menú | Ejemplo de campos |
+|------|------|-------------------|
+| `beauty_salon` | Servicios | precio, duración, estado |
+| `restaurant` | Platillos | precio, categoría (UI) |
+| `ecommerce` | Productos | precio, stock (UI) |
+
+`lib/modules.ts` y `lib/module-fields.ts` reexportan la configuración activa; no edites esos archivos para cambiar labels — edita el preset.
+
+Ver [07-business-presets.md](./07-business-presets.md).
+
+## 4. Rutas y navegación (`lib/routes.ts`)
+
+Los `label` del menú para items se leen desde `modules.items`. Los `href` viven en `routes`:
 
 ```ts
-export const ROUTES = {
-  HOME: "/",
-  LOGIN: "/login",
-  REGISTER: "/registro",
-  DASHBOARD: "/dashboard",
-  PROFILE: "/perfil",
-};
+routes.items.href // "/items" — no cambiar sin actualizar proxy
+ROUTES.ITEMS      // mismo href, para Server Actions
 ```
 
-Usa siempre `ROUTES` en componentes y formularios. Si cambias una ruta, actualiza también las listas en `lib/supabase/proxy.ts` (sin tocar la lógica de cookies).
+Usa `ROUTES` para redirects. Si cambias un `href`, actualiza `lib/supabase/proxy.ts`.
 
-## 4. Primer arranque
+## 5. Panel admin — vista de configuración (Fase 6A)
+
+Ruta **`/admin/settings`** (solo `admin`): preview de configuración y origen **file** / **database**. Ver [08-admin-settings.md](./08-admin-settings.md).
+
+## 6. Configuración híbrida en Supabase (6B.1 + 6B.2)
+
+Tabla opcional `public.site_settings` (una fila). Si no existe fila, todo sale de `lib/site-config.ts` + presets.
+
+- SQL: `supabase/site-settings.sql`
+- Lectura: `getResolvedSiteConfig()` en `lib/site-settings.ts`
+- Edición (admin): `/admin/settings` → `saveSiteSettings()` — ver [08-admin-settings.md](./08-admin-settings.md)
+- Campo vacío al guardar = `null` en DB = fallback a archivos al leer
+- Metadata y branding: `getRuntimeSiteBranding()`. Menú, `/items` y `/dashboard`: `getRuntimeBusinessState()` (6C)
+
+## 5. Primer arranque
 
 ```bash
 npm install

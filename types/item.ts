@@ -7,7 +7,26 @@ export type Item = {
   user_id: string;
   title: string;
   description: string | null;
+  price: number | null;
+  duration_minutes: number | null;
   status: ItemStatus;
   created_at: string;
   updated_at: string;
+};
+
+export type ItemInsert = {
+  user_id: string;
+  title: string;
+  description?: string | null;
+  price?: number | null;
+  duration_minutes?: number | null;
+  status?: ItemStatus;
+};
+
+export type ItemUpdate = {
+  title: string;
+  description?: string | null;
+  price?: number | null;
+  duration_minutes?: number | null;
+  status?: ItemStatus;
 };

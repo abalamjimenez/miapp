@@ -12,6 +12,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PageHeader } from "@/components/shared/page-header";
+import { routes } from "@/lib/routes";
 import type { Profile } from "@/types";
 import type { UserRole } from "@/types/roles";
 import { useActionState } from "react";
@@ -39,7 +40,7 @@ export function ProfileForm({
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Perfil"
+        title={routes.profile.label}
         description={
           profile
             ? "Actualiza tu información personal."

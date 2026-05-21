@@ -1,15 +1,14 @@
 /**
  * Configuración global de la plantilla.
- * Edita estos valores al adaptar el proyecto a tu producto o negocio.
+ * Edita `lib/site-config.ts` (identidad) y `lib/business-presets.ts` (textos por negocio).
+ * El preset activo se elige con `siteConfig.business.type`.
  */
-export const site = {
-  appName: "MiApp",
-  appDescription: "Plantilla base con Next.js, Supabase y Vercel",
-  appUrl:
-    process.env.NEXT_PUBLIC_APP_URL ??
-    (process.env.VERCEL_URL
-      ? `https://${process.env.VERCEL_URL}`
-      : "http://localhost:3000"),
-  dashboardTitle: "Dashboard",
-  defaultRole: "user",
-} as const;
+export { siteConfig } from "@/lib/site-config";
+export {
+  activeBusinessPreset,
+  activeBusinessType,
+  site,
+} from "@/lib/business-config";
+
+/** Server-only: branding resuelto en runtime (DB + archivos). Ver `lib/runtime-site.ts`. */
+export type { RuntimeSiteBranding } from "@/types/runtime-site";

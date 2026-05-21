@@ -1,6 +1,7 @@
 import { ItemForm } from "@/components/items/item-form";
 import { ItemsList } from "@/components/items/items-list";
 import { PageHeader } from "@/components/shared/page-header";
+import { getRuntimeBusinessState } from "@/lib/runtime-business";
 import { createClient } from "@/lib/supabase/server";
 import { ROUTES } from "@/lib/routes";
 import type { Item } from "@/types/item";
@@ -18,7 +19,11 @@ function ItemsFallback() {
 }
 
 async function ItemsContent() {
-  const supabase = await createClient();
+  const [supabase, runtime] = await Promise.all([
+    createClient(),
+    getRuntimeBusinessState(),
+  ]);
+
   const { data: claimsData, error: claimsError } =
     await supabase.auth.getClaims();
 
@@ -35,7 +40,9 @@ async function ItemsContent() {
 
   const { data: itemsData, error: itemsError } = await supabase
     .from("items")
-    .select("id, user_id, title, description, status, created_at, updated_at")
+    .select(
+      "id, user_id, title, description, price, duration_minutes, status, created_at, updated_at",
+    )
     .eq("user_id", userId)
     .order("created_at", { ascending: false });
 
@@ -44,19 +51,28 @@ async function ItemsContent() {
   }
 
   const items = (itemsData ?? []) as Item[];
+  const itemsModule = runtime.itemsModule;
 
   return (
     <div className="flex flex-col gap-8">
       <PageHeader
-        title="Items"
-        description="Módulo CRUD genérico. Cada usuario solo ve y gestiona sus propios registros."
+        title={itemsModule.label}
+        description={itemsModule.description}
       />
 
-      <ItemForm mode="create" />
+      <ItemForm
+        mode="create"
+        itemsModule={itemsModule}
+        moduleFields={runtime.moduleFields}
+      />
 
       <div>
-        <h2 className="text-lg font-semibold mb-4">Tus items</h2>
-        <ItemsList items={items} />
+        <h2 className="text-lg font-semibold mb-4">{itemsModule.tableTitle}</h2>
+        <ItemsList
+          items={items}
+          itemsModule={itemsModule}
+          moduleFields={runtime.moduleFields}
+        />
       </div>
     </div>
   );

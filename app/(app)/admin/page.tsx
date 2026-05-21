@@ -1,5 +1,6 @@
 import { PageHeader } from "@/components/shared/page-header";
 import { requireAdmin } from "@/lib/auth/get-current-profile";
+import { routes } from "@/lib/routes";
 import { Suspense } from "react";
 
 function AdminFallback() {
@@ -17,7 +18,7 @@ async function AdminContent() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Administración"
+        title={routes.admin.label}
         description="Panel reservado para usuarios con rol admin."
       />
 

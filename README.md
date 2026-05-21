@@ -9,10 +9,14 @@ Incluye autenticación, área privada, perfil editable y despliegue en Vercel.
 - **Next.js** (App Router) + **TypeScript** + **Tailwind CSS** + **shadcn/ui**
 - **Supabase Auth** con cookies (`@supabase/ssr`) y proxy de sesión
 - Rutas públicas: `/`, `/login`, `/registro`
-- Rutas privadas: `/dashboard`, `/perfil`, `/items` (CRUD genérico), `/admin` (solo rol `admin`)
+- Rutas privadas: `/dashboard`, `/perfil`, `/items`, `/admin`, `/admin/settings` (edición de config global, solo `admin`)
 - Tabla `public.profiles` con RLS y triggers
 - Server Action para actualizar perfil
-- Configuración central en `lib/site.ts` y `lib/routes.ts`
+- Configuración híbrida: archivos + `public.site_settings`; branding, metadata, menú, `/items` y `/dashboard` en runtime (6C)
+- Admins editan por pestañas (7D), previsualizan (7B), confirman cambios importantes (7C) o restauran config en `/admin/settings`
+- `lib/site-config.ts`, `lib/business-presets.ts`, `lib/business-config.ts`, `lib/site-settings.ts`
+- **Presets por negocio** (`beauty_salon`, `restaurant`, `ecommerce`) activados con `site.business.type`
+- Formulario del CRUD `items` 100% dinámico desde `moduleFields.items` (labels y campos según preset)
 - Documentación en `docs/`
 - Sin componentes demo del starter (tutoriales, hero, deploy button, etc.)
 
@@ -50,6 +54,7 @@ Edita `.env.local` con las credenciales de tu proyecto Supabase.
    - Redirect URLs: `http://localhost:3000/**`, `https://tu-dominio.vercel.app/**`
 4. Ejecuta el SQL de perfiles: ver `supabase/profiles.sql` y la guía [docs/02-supabase.md](./docs/02-supabase.md).
 5. (Opcional) Ejecuta `supabase/items.sql` para el módulo CRUD en `/items` — [docs/06-crud-items.md](./docs/06-crud-items.md).
+6. (Opcional) Ejecuta `supabase/site-settings.sql` para configuración global en DB — [docs/08-admin-settings.md](./docs/08-admin-settings.md).
 
 ## Desarrollo local
 
@@ -61,7 +66,7 @@ Abre [http://localhost:3000](http://localhost:3000).
 
 ## Personalizar la plantilla
 
-Edita **`lib/site.ts`**:
+Edita **`lib/site-config.ts`** (identidad) y el preset en **`lib/business-presets.ts`** (o cambia `business.type`):
 
 ```ts
 export const site = {
@@ -102,13 +107,21 @@ components/
   shared/            # Componentes reutilizables (PageHeader, etc.)
   ui/                # shadcn/ui
 lib/
-  site.ts            # Nombre, descripción, URLs
-  routes.ts          # Constantes de rutas
+  site-config.ts         # Marca, URL, business.type
+  business-presets.ts    # Textos y campos por tipo de negocio
+  business-config.ts     # Resuelve preset activo → site, modules, moduleFields
+  site.ts                # Reexporta site resuelto
+  modules.ts             # Reexporta textos del módulo items
+  module-fields.ts       # Campos síncronos (compat)
+  runtime-business.ts    # Módulos y navegación runtime
+  routes.ts              # Hrefs y menú síncrono (labels items en runtime)
   supabase/          # Clientes (no modificar sin necesidad)
 types/               # Tipos TypeScript
 supabase/
   profiles.sql       # Migración manual de perfiles
-  items.sql          # Migración manual del CRUD Items
+  items.sql                    # Tabla items (instalación inicial)
+  items-4b-price-duration.sql  # Migración precio y duración (proyectos existentes)
+  site-settings.sql            # Config global opcional (una fila)
 docs/                # Documentación
 ```
 
@@ -129,6 +142,8 @@ docs/                # Documentación
 - [04 — Cómo adaptar la plantilla](./docs/04-como-adaptar-la-plantilla.md)
 - [05 — Roles user / admin](./docs/05-roles.md)
 - [06 — CRUD Items (molde genérico)](./docs/06-crud-items.md)
+- [07 — Presets por tipo de negocio](./docs/07-business-presets.md)
+- [08 — Admin configuración (tabs, preview, confirmación)](./docs/08-admin-settings.md)
 
 ## Licencia
 

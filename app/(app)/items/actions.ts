@@ -1,7 +1,7 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
-import { ROUTES } from "@/lib/routes";
+import { ROUTES, routes } from "@/lib/routes";
 import { ITEM_STATUSES, type ItemStatus } from "@/types/item";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -29,6 +29,57 @@ function parseStatus(value: FormDataEntryValue | null): ItemStatus {
     : "active";
 }
 
+function parseOptionalPrice(
+  value: FormDataEntryValue | null,
+): { ok: true; value: number | null } | { ok: false; error: string } {
+  if (value === null) {
+    return { ok: true, value: null };
+  }
+
+  const raw = typeof value === "string" ? value.trim() : "";
+
+  if (!raw) {
+    return { ok: true, value: null };
+  }
+
+  const price = Number(raw);
+
+  if (!Number.isFinite(price)) {
+    return { ok: false, error: "El precio no es válido." };
+  }
+
+  if (price < 0) {
+    return { ok: false, error: "El precio debe ser mayor o igual a 0." };
+  }
+
+  return { ok: true, value: price };
+}
+
+function parseOptionalDurationMinutes(
+  value: FormDataEntryValue | null,
+): { ok: true; value: number | null } | { ok: false; error: string } {
+  if (value === null) {
+    return { ok: true, value: null };
+  }
+
+  const raw = typeof value === "string" ? value.trim() : "";
+
+  if (!raw) {
+    return { ok: true, value: null };
+  }
+
+  const duration = Number(raw);
+
+  if (!Number.isFinite(duration) || !Number.isInteger(duration) || duration <= 0) {
+    return {
+      ok: false,
+      error: "La duración debe ser un entero mayor que 0.",
+    };
+  }
+
+  return { ok: true, value: duration };
+}
+
 export async function createItem(
   _prevState: ItemActionState,
   formData: FormData,
@@ -51,6 +102,18 @@ export async function createItem(
     typeof descriptionRaw === "string" ? descriptionRaw.trim() || null : null;
   const status = parseStatus(formData.get("status"));
 
+  const priceResult = parseOptionalPrice(formData.get("price"));
+  if (!priceResult.ok) {
+    return { error: priceResult.error };
+  }
+
+  const durationResult = parseOptionalDurationMinutes(
+    formData.get("duration_minutes"),
+  );
+  if (!durationResult.ok) {
+    return { error: durationResult.error };
+  }
+
   const supabase = await createClient();
 
   const { error } = await supabase.from("items").insert({
@@ -58,10 +121,16 @@ export async function createItem(
     title,
     description,
     status,
+    price: priceResult.value,
+    duration_minutes: durationResult.value,
   });
 
   if (error) {
-    return { error: error.message || "No se pudo crear el item." };
+    return {
+      error:
+        error.message ||
+        `No se pudo crear el ${routes.items.singularLabel.toLowerCase()}.`,
+    };
   }
 
   revalidatePath(ROUTES.ITEMS);
@@ -82,7 +151,7 @@ export async function updateItem(
   const id = typeof idRaw === "string" ? idRaw.trim() : "";
 
   if (!id) {
-    return { error: "Item no válido." };
+    return { error: `${routes.items.singularLabel} no válido.` };
   }
 
   const titleRaw = formData.get("title");
@@ -97,16 +166,38 @@ export async function updateItem(
     typeof descriptionRaw === "string" ? descriptionRaw.trim() || null : null;
   const status = parseStatus(formData.get("status"));
 
+  const priceResult = parseOptionalPrice(formData.get("price"));
+  if (!priceResult.ok) {
+    return { error: priceResult.error };
+  }
+
+  const durationResult = parseOptionalDurationMinutes(
+    formData.get("duration_minutes"),
+  );
+  if (!durationResult.ok) {
+    return { error: durationResult.error };
+  }
+
   const supabase = await createClient();
 
   const { error } = await supabase
     .from("items")
-    .update({ title, description, status })
+    .update({
+      title,
+      description,
+      status,
+      price: priceResult.value,
+      duration_minutes: durationResult.value,
+    })
     .eq("id", id)
     .eq("user_id", userId);
 
   if (error) {
-    return { error: error.message || "No se pudo actualizar el item." };
+    return {
+      error:
+        error.message ||
+        `No se pudo actualizar el ${routes.items.singularLabel.toLowerCase()}.`,
+    };
   }
 
   revalidatePath(ROUTES.ITEMS);

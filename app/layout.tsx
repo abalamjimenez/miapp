@@ -1,17 +1,26 @@
+import {
+  RuntimeBrandingShell,
+  RuntimeBrandingShellFallback,
+} from "@/components/layout/runtime-branding-shell";
+import { getRuntimeSiteBranding } from "@/lib/runtime-site";
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
 import { ThemeProvider } from "next-themes";
-import { site } from "@/lib/site";
+import { Suspense } from "react";
 import "./globals.css";
 
-export const metadata: Metadata = {
-  metadataBase: new URL(site.appUrl),
-  title: {
-    default: site.appName,
-    template: `%s | ${site.appName}`,
-  },
-  description: site.appDescription,
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const branding = await getRuntimeSiteBranding();
+
+  return {
+    metadataBase: new URL(branding.appUrl),
+    title: {
+      default: branding.appName,
+      template: `%s | ${branding.appShortName || branding.appName}`,
+    },
+    description: branding.appDescription,
+  };
+}
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -25,7 +34,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="es" suppressHydrationWarning>
       <body className={`${geistSans.className} antialiased`}>
         <ThemeProvider
           attribute="class"
@@ -33,7 +42,9 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          {children}
+          <Suspense fallback={<RuntimeBrandingShellFallback>{children}</RuntimeBrandingShellFallback>}>
+            <RuntimeBrandingShell>{children}</RuntimeBrandingShell>
+          </Suspense>
         </ThemeProvider>
       </body>
     </html>

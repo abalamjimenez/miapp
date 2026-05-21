@@ -1,0 +1,173 @@
+"use client";
+
+import { SettingsCard } from "@/components/admin/settings-card";
+import {
+  buildPreviewBusinessState,
+  type SiteSettingsDraft,
+  type SiteSettingsPreviewState,
+} from "@/lib/site-settings-preview";
+import { BUSINESS_TYPE_LABELS } from "@/lib/site-settings-labels";
+import { isBusinessPresetKey } from "@/lib/business-presets";
+import { useMemo } from "react";
+
+type SiteSettingsPreviewPanelProps = {
+  draft: SiteSettingsDraft;
+  current: SiteSettingsPreviewState;
+};
+
+function ChangedBadge({ changed }: { changed: boolean }) {
+  if (!changed) return null;
+  return (
+    <span className="ml-2 inline-flex rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-medium text-amber-800 dark:text-amber-200">
+      cambió
+    </span>
+  );
+}
+
+function PreviewRow({
+  label,
+  currentValue,
+  previewValue,
+}: {
+  label: string;
+  currentValue: string;
+  previewValue: string;
+}) {
+  const changed = currentValue !== previewValue;
+
+  return (
+    <div className="rounded-md border p-3 text-sm space-y-2">
+      <p className="text-xs font-medium text-muted-foreground">{label}</p>
+      <div className="grid gap-2 sm:grid-cols-2">
+        <div>
+          <p className="text-[10px] uppercase tracking-wide text-muted-foreground mb-1">
+            Actual
+          </p>
+          <p className={changed ? "text-muted-foreground" : ""}>{currentValue}</p>
+        </div>
+        <div>
+          <p className="text-[10px] uppercase tracking-wide text-muted-foreground mb-1">
+            Vista previa
+          </p>
+          <p className={changed ? "font-medium" : ""}>
+            {previewValue}
+            <ChangedBadge changed={changed} />
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function SiteSettingsPreviewPanel({
+  draft,
+  current,
+}: SiteSettingsPreviewPanelProps) {
+  const preview = useMemo(
+    () => buildPreviewBusinessState(draft),
+    [draft],
+  );
+
+  const businessTypeLabel = (type: string) =>
+    isBusinessPresetKey(type)
+      ? `${BUSINESS_TYPE_LABELS[type]} (${type})`
+      : type;
+
+  return (
+    <div className="flex flex-col gap-4 lg:sticky lg:top-6 lg:self-start">
+      <SettingsCard
+        title="Vista previa"
+        description="Impacto local si guardas ahora. No modifica la app hasta pulsar Guardar."
+      >
+        <div className="space-y-3">
+          <PreviewRow
+            label="app_name"
+            currentValue={current.config.appName}
+            previewValue={preview.config.appName}
+          />
+          <PreviewRow
+            label="app_short_name"
+            currentValue={current.config.appShortName}
+            previewValue={preview.config.appShortName}
+          />
+          <PreviewRow
+            label="app_description"
+            currentValue={current.config.appDescription}
+            previewValue={preview.config.appDescription}
+          />
+          <PreviewRow
+            label="business_type"
+            currentValue={businessTypeLabel(current.config.business.type)}
+            previewValue={businessTypeLabel(preview.config.business.type)}
+          />
+          <PreviewRow
+            label="logo_text"
+            currentValue={current.config.branding.logoText}
+            previewValue={preview.config.branding.logoText}
+          />
+          <PreviewRow
+            label="slogan"
+            currentValue={current.config.branding.slogan ?? "—"}
+            previewValue={preview.config.branding.slogan ?? "—"}
+          />
+        </div>
+      </SettingsCard>
+
+      <SettingsCard title="Módulo items (resultante)">
+        <div className="space-y-3 text-sm">
+          <PreviewRow
+            label="Menú lateral"
+            currentValue={current.sidebarLabel}
+            previewValue={preview.sidebarLabel}
+          />
+          <PreviewRow
+            label="label"
+            currentValue={current.itemsModule.label}
+            previewValue={preview.itemsModule.label}
+          />
+          <PreviewRow
+            label="singularLabel"
+            currentValue={current.itemsModule.singularLabel}
+            previewValue={preview.itemsModule.singularLabel}
+          />
+          <PreviewRow
+            label="description"
+            currentValue={current.itemsModule.description}
+            previewValue={preview.itemsModule.description}
+          />
+          <PreviewRow
+            label="Dashboard"
+            currentValue={`Resumen de ${current.itemsModule.label.toLowerCase()}`}
+            previewValue={preview.dashboardSummary}
+          />
+        </div>
+      </SettingsCard>
+
+      <SettingsCard title="Preset y campos activos">
+        <div className="space-y-3 text-sm">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-muted-foreground">Preset:</span>
+            <span className="font-mono text-xs">{preview.activeBusinessType}</span>
+            {current.activeBusinessType !== preview.activeBusinessType ? (
+              <ChangedBadge changed />
+            ) : null}
+          </div>
+          <ul className="space-y-1.5">
+            {preview.moduleFields.map((field) => (
+              <li
+                key={field.name}
+                className="flex flex-wrap items-center gap-2 rounded border px-2 py-1.5 text-xs"
+              >
+                <span className="font-medium">{field.label}</span>
+                <span className="text-muted-foreground">({field.type})</span>
+                {!field.persisted ? (
+                  <span className="rounded bg-muted px-1.5 py-0.5">solo UI</span>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </SettingsCard>
+    </div>
+  );
+}

@@ -41,11 +41,12 @@ set role = 'user'
 where id = 'USER_ID';
 ```
 
-## Ruta `/admin`
+## Rutas `/admin` y `/admin/settings`
 
 - Requiere sesión (layout `(app)` + proxy).
 - `requireAdmin()` redirige a `/dashboard` si el rol no es `admin`.
-- El enlace en el sidebar solo se muestra a usuarios `admin`.
+- El sidebar admin muestra **Administración** y **Configuración** solo a usuarios `admin`.
+- `/admin/settings` (Fase 6A): vista previa de la plantilla; solo lectura. Ver [08-admin-settings.md](./08-admin-settings.md).
 
 ## Seguridad
 
