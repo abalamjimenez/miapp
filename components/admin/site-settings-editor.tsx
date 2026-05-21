@@ -1,9 +1,16 @@
 "use client";
 
 import {
+  resetSiteSettings,
   saveSiteSettings,
+  type ResetSiteSettingsState,
   type SiteSettingsActionState,
 } from "@/app/(app)/admin/settings/actions";
+import {
+  handleResetFormSubmit,
+  SITE_SETTINGS_RESET_FORM_ID,
+  SiteSettingsResetPanel,
+} from "@/components/admin/site-settings-reset";
 import { SiteSettingsAdvancedTab } from "@/components/admin/site-settings-advanced-tab";
 import { SiteSettingsBrandingPreview } from "@/components/admin/site-settings-branding-preview";
 import { SiteSettingsImpactWarning } from "@/components/admin/site-settings-impact-warning";
@@ -33,6 +40,7 @@ import type { ResolvedSiteConfig, SiteConfigSource } from "@/types/site-settings
 import { useActionState, useMemo, useRef, useState } from "react";
 
 const initialState: SiteSettingsActionState = {};
+const initialResetState: ResetSiteSettingsState = {};
 
 type SiteSettingsEditorProps = {
   defaults: ResolvedSiteConfig;
@@ -60,6 +68,10 @@ export function SiteSettingsEditor({
   const [state, formAction, isPending] = useActionState(
     saveSiteSettings,
     initialState,
+  );
+  const [resetState, resetFormAction, resetPending] = useActionState(
+    resetSiteSettings,
+    initialResetState,
   );
   const [draft, setDraft] = useState<SiteSettingsDraft>(() =>
     draftFromResolvedConfig(defaults),
@@ -263,6 +275,13 @@ export function SiteSettingsEditor({
             </TabsContent>
 
             <TabsContent value="advanced">
+              <SiteSettingsResetPanel
+                source={source}
+                settingsId={settingsId}
+                formId={SITE_SETTINGS_RESET_FORM_ID}
+                state={resetState}
+                isPending={resetPending}
+              />
               <SiteSettingsAdvancedTab
                 source={source}
                 settingsId={settingsId}
@@ -298,6 +317,15 @@ export function SiteSettingsEditor({
           </div>
         </SettingsCard>
       </form>
+
+      <form
+        id={SITE_SETTINGS_RESET_FORM_ID}
+        action={resetFormAction}
+        onSubmit={handleResetFormSubmit}
+        className="hidden"
+        aria-hidden
+        tabIndex={-1}
+      />
 
       <aside className="hidden xl:block min-w-0">
         <SiteSettingsPreviewPanel draft={draft} current={currentPreview} />

@@ -1,6 +1,5 @@
 "use client";
 
-import { SiteSettingsReset } from "@/components/admin/site-settings-reset";
 import { SettingsCard, SettingsDefinitionList } from "@/components/admin/settings-card";
 import type { SiteSettings } from "@/types/site-settings";
 import type { SiteConfigSource } from "@/types/site-settings";
@@ -52,8 +51,6 @@ export function SiteSettingsAdvancedTab({
 }: SiteSettingsAdvancedTabProps) {
   return (
     <div className="space-y-6">
-      <SiteSettingsReset source={source} settingsId={settingsId} />
-
       <SettingsCard
         title="Resolución técnica"
         description="Origen híbrido y comparación runtime vs archivos síncronos."

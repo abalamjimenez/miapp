@@ -10,6 +10,7 @@ import { getSiteSettings } from "@/lib/site-settings";
 import { createClient } from "@/lib/supabase/server";
 import { isAdmin } from "@/types/roles";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 
 export type SiteSettingsActionState = {
   success?: boolean;
@@ -104,26 +105,23 @@ export async function resetSiteSettings(
 
   const existing = await getSiteSettings();
 
-  if (!existing) {
-    revalidateSiteSettingsPaths();
-    return { success: true };
-  }
+  if (existing) {
+    const supabase = await createClient();
 
-  const supabase = await createClient();
+    const { error } = await supabase
+      .from("site_settings")
+      .delete()
+      .eq("singleton_key", 1);
 
-  const { error } = await supabase
-    .from("site_settings")
-    .delete()
-    .eq("id", existing.id);
-
-  if (error) {
-    return {
-      error:
-        error.message ||
-        "No se pudo eliminar la configuración persistida.",
-    };
+    if (error) {
+      return {
+        error:
+          error.message ||
+          "No se pudo eliminar la configuración persistida.",
+      };
+    }
   }
 
   revalidateSiteSettingsPaths();
-  return { success: true };
+  redirect(ROUTES.ADMIN_SETTINGS);
 }
