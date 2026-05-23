@@ -113,6 +113,12 @@ export function buildUserListHref(
   )}`;
 }
 
+export function buildUserListExportHref(filters: UserListFilters): string {
+  return `${ROUTES.ADMIN_USERS}/export${buildFilterQueryString(
+    userListQueryEntries(filters),
+  )}`;
+}
+
 /** Filtros nuevos → página 1; conserva perPage si se indica. */
 export function buildUserListFilterHref(
   filters: UserListFilters,

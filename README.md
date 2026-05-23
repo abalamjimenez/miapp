@@ -18,6 +18,7 @@ Incluye autenticación, área privada, perfil editable y despliegue en Vercel.
 - **Auditoría administrativa** en `/admin/audit` (usuarios, settings; sin contraseñas en logs) — Fase 10E
 - **Filtros y búsqueda** en `/admin/users` y `/admin/audit` (search params en URL) — Fase 10F
 - **Paginación** reutilizable (`page`, `perPage`) en módulos admin — Fase 10G
+- **Exportación CSV** de usuarios y auditoría (filtros respetados, sin contraseñas) — Fase 10H
 - Tabla `public.profiles` con RLS y triggers
 - Server Actions para actualizar perfil y contraseña
 - Configuración híbrida: archivos + `public.site_settings`; branding, metadata, menú, `/items` y `/dashboard` en runtime (6C)

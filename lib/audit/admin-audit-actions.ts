@@ -7,6 +7,8 @@ export const ADMIN_AUDIT_ACTIONS = {
   USER_PASSWORD_RESET: "user.password_reset",
   SETTINGS_UPDATED: "settings.updated",
   SETTINGS_RESET: "settings.reset",
+  USERS_EXPORTED: "users.exported",
+  AUDIT_EXPORTED: "audit.exported",
 } as const;
 
 export type AdminAuditAction =
@@ -20,6 +22,8 @@ export const ADMIN_AUDIT_ACTION_LABELS: Record<AdminAuditAction, string> = {
   [ADMIN_AUDIT_ACTIONS.USER_PASSWORD_RESET]: "Contraseña temporal asignada",
   [ADMIN_AUDIT_ACTIONS.SETTINGS_UPDATED]: "Configuración actualizada",
   [ADMIN_AUDIT_ACTIONS.SETTINGS_RESET]: "Configuración restaurada",
+  [ADMIN_AUDIT_ACTIONS.USERS_EXPORTED]: "Usuarios exportados (CSV)",
+  [ADMIN_AUDIT_ACTIONS.AUDIT_EXPORTED]: "Auditoría exportada (CSV)",
 };
 
 export function getAdminAuditActionLabel(action: string): string {

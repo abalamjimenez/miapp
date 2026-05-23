@@ -142,6 +142,20 @@ Flujo SSR: obtener listado → filtrar → `paginateItems()` → controles en `c
 
 Al cambiar filtros se vuelve a **página 1** (se conserva `perPage`).
 
+## Exportación CSV (10H)
+
+- Ruta: **`GET /admin/users/export`**
+- Permisos: **admin** y **superadmin** (mismas reglas que la vista)
+- Respeta filtros de URL (`q`, `role`, `active`, `password`) — **sin** `page` / `perPage`
+- Exporta **todos** los resultados filtrados, no solo la página visible
+- Registra **`users.exported`** en auditoría (metadata: `filters` + `result_count`, sin filas del CSV)
+
+Columnas exportadas: `id`, `email`, `role`, `is_active`, `must_change_password`, `provider`, `created_at`, `updated_at`.
+
+**No se exportan:** contraseñas, tokens, `service_role` ni metadata sensible.
+
+Helpers: `lib/csv/create-csv.ts`, `lib/csv/export-users-csv.ts`, `components/admin/export-csv-button.tsx`.
+
 ## Cambio de contraseña desde perfil (10C.2)
 
 Cualquier usuario **autenticado y activo** puede cambiar su propia contraseña en **`/perfil`** (sección **Seguridad**).
@@ -215,4 +229,5 @@ Las acciones de usuarios anteriores generan logs consultables en **`/admin/audit
 | **10E** | Auditoría administrativa `/admin/audit` (hecho) |
 | **10F** | Filtros y búsqueda en usuarios y auditoría (hecho) |
 | **10G** | Paginación (`page`, `perPage`) en usuarios y auditoría (hecho) |
-| **10H+** | Invitaciones, reset por email, paginación SQL |
+| **10H** | Exportación CSV con filtros (hecho) |
+| **10I+** | Invitaciones, reset por email, paginación SQL |

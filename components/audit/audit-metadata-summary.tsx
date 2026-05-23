@@ -110,6 +110,21 @@ export function AuditMetadataSummary({
     }
   }
 
+  if (action === "users.exported" || action === "audit.exported") {
+    if ("result_count" in metadata) {
+      entries.push({
+        label: "Registros exportados",
+        value: formatValue(metadata.result_count),
+      });
+    }
+    if (metadata.filters && typeof metadata.filters === "object") {
+      entries.push({
+        label: "Filtros",
+        value: JSON.stringify(metadata.filters),
+      });
+    }
+  }
+
   if (entries.length === 0) {
     return (
       <code className="text-[11px] text-muted-foreground break-all">

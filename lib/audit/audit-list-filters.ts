@@ -125,6 +125,12 @@ export function buildAuditListHref(
   )}`;
 }
 
+export function buildAuditListExportHref(filters: AuditListFilters): string {
+  return `${ROUTES.ADMIN_AUDIT}/export${buildFilterQueryString(
+    auditListQueryEntries(filters),
+  )}`;
+}
+
 export function buildAuditListFilterHref(
   filters: AuditListFilters,
   options?: { perPage?: PaginationParams["perPage"] },

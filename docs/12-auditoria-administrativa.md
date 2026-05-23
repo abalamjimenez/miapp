@@ -32,6 +32,8 @@ Migración: **`supabase/014-admin-audit-logs.sql`**
 | `user.password_reset` | Contraseña temporal asignada |
 | `settings.updated` | Guardar `/admin/settings` |
 | `settings.reset` | Restaurar configuración a archivos |
+| `users.exported` | Exportación CSV de usuarios |
+| `audit.exported` | Exportación CSV de auditoría |
 
 ## Qué NO se guarda
 
@@ -53,7 +55,7 @@ En reset de contraseña: `password_logged: false` en metadata.
 ## Limitaciones actuales
 
 - Sin auditoría de CRUD `/items`
-- Sin exportación CSV ni filtros avanzados en servidor (RPC con parámetros)
+- Sin filtros avanzados en servidor (RPC con parámetros)
 - Sin retención automática ni notificaciones
 - Sin dashboard de analytics
 - Listado base: hasta **5000** registros del RPC (migración `015`); paginación en app
@@ -85,6 +87,14 @@ Compartir la URL conserva los filtros al refrescar.
 Ejemplo: `/admin/audit?page=2&action=user.created&range=7d&perPage=25`
 
 Helpers: `lib/pagination/pagination-search-params.ts`, `lib/pagination/paginate-items.ts`, `components/admin/pagination-controls.tsx`.
+
+## Exportación CSV (10H)
+
+Misma lógica de filtros que el listado; exportación vía **`GET /admin/audit/export`**.
+
+Al exportar se registra **`audit.exported`** (metadata: filtros + `result_count`, sin filas del CSV).
+
+Ver también exportación de usuarios en [11-modulo-usuarios.md](./11-modulo-usuarios.md#exportación-csv-10h).
 
 ## Futuras fases
 

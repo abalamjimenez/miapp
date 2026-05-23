@@ -1,11 +1,13 @@
 "use client";
 
+import { ExportCsvButton } from "@/components/admin/export-csv-button";
 import { FilterSearchInput } from "@/components/admin/filter-search-input";
 import { FilterSelect } from "@/components/admin/filter-select";
 import { Button } from "@/components/ui/button";
 import {
   AUDIT_ACTION_FILTER_OPTIONS,
   AUDIT_DATE_RANGE_OPTIONS,
+  buildAuditListExportHref,
   buildAuditListFilterHref,
   hasActiveAuditListFilters,
   type AuditListFilters,
@@ -98,18 +100,24 @@ export function AuditFilters({
           />
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <Button type="submit" size="sm" variant="secondary">
-            Buscar
-          </Button>
-          {hasFilters ? (
-            <Button type="button" size="sm" variant="ghost" asChild>
-              <Link href={ROUTES.ADMIN_AUDIT}>Limpiar filtros</Link>
+        <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
+          <div className="flex flex-wrap items-center gap-2">
+            <Button type="submit" size="sm" variant="secondary">
+              Buscar
             </Button>
-          ) : null}
-          <p className="text-sm text-muted-foreground ml-auto">
-            {countLabel} encontrados
-          </p>
+            {hasFilters ? (
+              <Button type="button" size="sm" variant="ghost" asChild>
+                <Link href={ROUTES.ADMIN_AUDIT}>Limpiar filtros</Link>
+              </Button>
+            ) : null}
+            <p className="text-sm text-muted-foreground w-full sm:w-auto sm:ml-2">
+              {countLabel} encontrados
+            </p>
+          </div>
+          <ExportCsvButton
+            href={buildAuditListExportHref(filters)}
+            hasActiveFilters={hasFilters}
+          />
         </div>
       </form>
     </section>
