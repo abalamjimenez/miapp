@@ -4,6 +4,18 @@ Plantilla **limpia y reutilizable** (sin contenido demo del starter original) pa
 
 Incluye autenticación, área privada, perfil editable y despliegue en Vercel.
 
+## Base estable (cierre funcional)
+
+**Versión congelada para pruebas** — sin nuevas features hasta validar instalación desde cero.
+
+| Documento | Uso |
+|-----------|-----|
+| [docs/14-checklist-cierre-funcional.md](./docs/14-checklist-cierre-funcional.md) | Checklists instalación, QA, Supabase/Vercel y guía `beauty_salon` |
+| [docs/09-guia-instalacion-nuevo-proyecto.md](./docs/09-guia-instalacion-nuevo-proyecto.md) · [/docs/install](/docs/install) | Instalación paso a paso |
+| [supabase/README.md](./supabase/README.md) | SQL **001–016** en orden |
+
+Rama sugerida: `stable/base-template`. Ejecuta `npm run build` antes de marcar una release de prueba.
+
 ## Qué incluye
 
 - **Next.js** (App Router) + **TypeScript** + **Tailwind CSS** + **shadcn/ui**
@@ -52,7 +64,9 @@ Incluye autenticación, área privada, perfil editable y despliegue en Vercel.
 
 ## Instalación
 
-**Guía completa (recomendada):** [Documentación web `/docs/install`](http://localhost:3000/docs/install) · [Markdown técnico](./docs/09-guia-instalacion-nuevo-proyecto.md)
+**Guía completa:** [Documentación web `/docs/install`](http://localhost:3000/docs/install) · [Markdown](./docs/09-guia-instalacion-nuevo-proyecto.md)
+
+**Antes del primer cliente:** completa [docs/14-checklist-cierre-funcional.md](./docs/14-checklist-cierre-funcional.md) (instalación limpia + QA).
 
 ```bash
 git clone <tu-repositorio>
@@ -70,9 +84,9 @@ Edita `.env.local` con las credenciales de tu proyecto Supabase (`NEXT_PUBLIC_*`
 3. En **Authentication → URL Configuration**, configura:
    - Site URL: tu dominio de producción (o `http://localhost:3000` en local)
    - Redirect URLs: `http://localhost:3000/**`, `https://tu-dominio.vercel.app/**`
-4. Ejecuta los SQL en orden: [supabase/README.md](./supabase/README.md) (empieza por `001-profiles-and-roles.sql`). Guía de perfiles: [docs/02-supabase.md](./docs/02-supabase.md).
-5. (Opcional) Módulo CRUD `/items`: scripts `002` y `003` — [docs/06-crud-items.md](./docs/06-crud-items.md).
-6. (Opcional) Configuración global en DB: scripts `004`–`009` — [docs/08-admin-settings.md](./docs/08-admin-settings.md).
+4. Ejecuta los SQL en orden: [supabase/README.md](./supabase/README.md) (**001** al **016**). Guía de perfiles: [docs/02-supabase.md](./docs/02-supabase.md).
+5. Módulo CRUD `/items`: scripts `002` y `003` — [docs/06-crud-items.md](./docs/06-crud-items.md).
+6. Configuración global en DB: scripts `004`–`016` — [docs/08-admin-settings.md](./docs/08-admin-settings.md).
 7. Promover primer **superadmin** y revisar registro público — [docs/10-superadmin-y-registro-publico.md](./docs/10-superadmin-y-registro-publico.md).
 
 ## Desarrollo local
@@ -177,7 +191,8 @@ docs/                # Documentación
 - [10 — Superadmin y registro público](./docs/10-superadmin-y-registro-publico.md)
 - [11 — Módulo usuarios `/admin/users`](./docs/11-modulo-usuarios.md)
 - [12 — Auditoría administrativa `/admin/audit`](./docs/12-auditoria-administrativa.md)
-- [13 — Módulos y arquitectura (11A–11C)](./docs/13-modulos-y-arquitectura.md)
+- [13 — Módulos y arquitectura (11A–11D)](./docs/13-modulos-y-arquitectura.md)
+- [14 — Checklist cierre funcional (base estable)](./docs/14-checklist-cierre-funcional.md)
 
 ## Licencia
 

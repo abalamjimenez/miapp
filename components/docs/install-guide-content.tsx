@@ -39,7 +39,8 @@ export function InstallGuideContent() {
     <article>
       <header className="mb-10 space-y-4 border-b border-border pb-10">
         <div className="flex flex-wrap gap-2">
-          <Badge variant="secondary">Fase 9B</Badge>
+          <Badge variant="secondary">Base estable</Badge>
+          <Badge variant="outline">Fase 9B</Badge>
           <Badge variant="outline">Onboarding</Badge>
           <Badge variant="outline">Reutilizable</Badge>
         </div>
@@ -67,6 +68,13 @@ export function InstallGuideContent() {
           Se recomienda mantener el repositorio <strong>privado</strong> por su valor
           comercial. Para cada cliente o producto, crea un <strong>proyecto
           separado</strong> (repositorio, Supabase y Vercel independientes).
+        </DocsCallout>
+        <DocsCallout title="Cierre funcional" variant="info">
+          Antes del primer cliente, completa el checklist en{" "}
+          <span className="font-mono">docs/14-checklist-cierre-funcional.md</span>{" "}
+          (instalación limpia, QA funcional/responsive, Supabase/Vercel y guía{" "}
+          <span className="font-mono">beauty_salon</span>). Rama sugerida:{" "}
+          <span className="font-mono">stable/base-template</span>.
         </DocsCallout>
       </DocsSection>
 
@@ -178,8 +186,8 @@ export function InstallGuideContent() {
       >
         <DocsCallout title="Orden oficial" variant="warning">
           Abre <span className="font-mono">supabase/README.md</span> y ejecuta cada script
-          en el <strong>SQL Editor</strong> de Supabase, del 001 al 008, sin saltar
-          dependencias.
+          en el <strong>SQL Editor</strong> de Supabase, del <strong>001 al 016</strong>,
+          sin saltar dependencias (plantilla completa).
         </DocsCallout>
         <DocsCodeBlock code={sqlOrderList} language="text" title="Archivos SQL" />
         <div className="overflow-x-auto rounded-lg border">
@@ -217,14 +225,43 @@ export function InstallGuideContent() {
                 <td className="p-3 font-mono text-xs">005–007 site-settings</td>
                 <td className="p-3">004</td>
               </tr>
-              <tr>
+              <tr className="border-b">
                 <td className="p-3">8</td>
                 <td className="p-3 font-mono text-xs">008-branding-storage-policies.sql</td>
-                <td className="p-3">001</td>
+                <td className="p-3">001 (+ bucket branding)</td>
+              </tr>
+              <tr className="border-b">
+                <td className="p-3">9</td>
+                <td className="p-3 font-mono text-xs">009-superadmin-and-registration-settings.sql</td>
+                <td className="p-3">001, 004</td>
+              </tr>
+              <tr className="border-b">
+                <td className="p-3">10–12</td>
+                <td className="p-3 font-mono text-xs">010–012 admin/users</td>
+                <td className="p-3">001, 009</td>
+              </tr>
+              <tr className="border-b">
+                <td className="p-3">13</td>
+                <td className="p-3 font-mono text-xs">013-force-temporary-password-change.sql</td>
+                <td className="p-3">012</td>
+              </tr>
+              <tr className="border-b">
+                <td className="p-3">14–15</td>
+                <td className="p-3 font-mono text-xs">014–015 admin/audit</td>
+                <td className="p-3">001 / 014</td>
+              </tr>
+              <tr>
+                <td className="p-3">16</td>
+                <td className="p-3 font-mono text-xs">016-enabled-modules.sql</td>
+                <td className="p-3">004</td>
               </tr>
             </tbody>
           </table>
         </div>
+        <p className="text-sm text-muted-foreground">
+          Instalación mínima (solo auth): solo el <span className="font-mono">001</span>.
+          Detalle de cada script en <span className="font-mono">supabase/README.md</span>.
+        </p>
       </DocsSection>
 
       <DocsSection
@@ -327,6 +364,7 @@ export function InstallGuideContent() {
             "Slogan y color de acento",
             "Logo (URL o upload a Storage)",
             "Tamaño del logo (sm / md / lg / xl)",
+            "Pestaña Módulos: activar/desactivar según el cliente",
           ]}
         />
       </DocsSection>
@@ -335,20 +373,25 @@ export function InstallGuideContent() {
         <Card>
           <CardHeader>
             <CardTitle className="text-base">Checklist de validación</CardTitle>
-            <CardDescription>Antes de entregar al cliente o ir a producción.</CardDescription>
+            <CardDescription>
+              Resumen antes de producción. Lista completa en{" "}
+              <span className="font-mono">docs/14-checklist-cierre-funcional.md</span>.
+            </CardDescription>
           </CardHeader>
           <CardContent>
             <DocsChecklist
               items={[
-                "Login y registro",
-                "Dashboard y sidebar con labels runtime",
+                "Login, registro (si allow_public_registration) y logout",
+                "must_change_password: bloqueo hasta cambiar en /perfil",
+                "Dashboard y sidebar según preset y módulos activos",
                 "CRUD /items según preset de negocio",
-                "Perfil editable",
-                "Panel /admin, /admin/settings y /admin/audit",
+                "/admin, /admin/users, /admin/audit, /admin/settings",
+                "Export CSV usuarios y auditoría (filtros respetados)",
+                "Módulos: desactivar audit/users y verificar guards (11D)",
                 "Upload de logo y preview en settings",
-                "Responsive móvil (menú hamburguesa en área privada)",
+                "Responsive móvil (drawer) y desktop (sidebar)",
                 "Reset de configuración a archivos",
-                "Branding runtime en header, auth y dashboard",
+                "npm run build sin errores",
               ]}
             />
           </CardContent>
@@ -376,27 +419,35 @@ export function InstallGuideContent() {
         <DocsChecklist
           items={[
             "Auth y redirects correctos en Supabase",
-            "Al menos un usuario admin verificado",
+            "SQL 001–016 aplicado (o equivalente en proyecto existente)",
+            "Al menos un superadmin verificado",
             "site_settings guardado y branding visible",
-            "Upload de logo y URL pública del bucket",
-            "RLS activo en profiles, items y storage",
-            "Layout responsive en móvil probado",
+            "Upload de logo y URL pública del bucket branding",
+            "RLS activo en profiles, items, audit y storage",
+            "Layout responsive en móvil y desktop probado",
             "Variables de entorno en Vercel sin valores de otro cliente",
+            "Smoke test en producción: login, dashboard, admin, logo público",
           ]}
         />
+        <p className="mt-4 text-sm text-muted-foreground">
+          QA detallado: <span className="font-mono">docs/14-checklist-cierre-funcional.md</span>{" "}
+          (secciones 5–9).
+        </p>
       </DocsSection>
 
       <DocsSection id="arquitectura" title="Arquitectura actual de la plantilla">
         <div className="grid gap-3 sm:grid-cols-2">
           {[
             "Runtime branding (logo, acento, metadata)",
-            "Runtime business presets",
-            "Módulos y campos dinámicos (items)",
+            "Runtime business presets (beauty_salon, restaurant, ecommerce)",
+            "Catálogo de módulos + enabled_modules (11A–11B)",
+            "Navegación y dashboard según módulos (11C)",
+            "Guards SSR y export 403 (11D)",
+            "CRUD /items con campos dinámicos por preset",
             "Config híbrida archivo + DB",
-            "Sistema de acento (CSS vars + componentes)",
+            "Admin users, audit, export CSV, settings",
             "Storage branding + RLS",
             "Layout privado responsive (drawer móvil)",
-            "Admin settings (tabs, preview, confirmación)",
           ].map((item) => (
             <Card key={item} className="shadow-sm">
               <CardContent className="p-4 text-sm font-medium">{item}</CardContent>
@@ -421,8 +472,12 @@ export function InstallGuideContent() {
       </DocsSection>
 
       <DocsSection id="futuras-extensiones" title="Futuras extensiones">
+        <DocsCallout title="Versión congelada" variant="info">
+          Esta base estable no añade features nuevas hasta validar instalación desde cero.
+          Las extensiones siguientes son roadmap, no bugs si faltan hoy.
+        </DocsCallout>
         <p className="text-muted-foreground">
-          La plantilla está preparada para crecer con módulos opcionales:
+          Roadmap de módulos opcionales (fuera del alcance actual):
         </p>
         <div className="flex flex-wrap gap-2">
           {[

@@ -4,6 +4,10 @@ Scripts para ejecutar **en orden** en el **SQL Editor** del dashboard de Supabas
 
 Cada archivo es **idempotente** (`if not exists`, etc.): en proyectos existentes puedes ejecutar solo los que falten, respetando las dependencias.
 
+## Base estable (cierre funcional)
+
+Esta carpeta define el esquema de la **versión congelada** de la plantilla (hasta Fase **11D**). Para validar una instalación desde cero, usa el checklist en [docs/14-checklist-cierre-funcional.md](../docs/14-checklist-cierre-funcional.md).
+
 ## Orden de ejecución
 
 | # | Archivo | Requisito | Qué crea |
@@ -43,6 +47,7 @@ Ejecuta del **001** al **016** en una sola sesión o por pasos, sin saltar núme
 ## Documentación relacionada
 
 - **Guía completa de instalación:** [docs/09-guia-instalacion-nuevo-proyecto.md](../docs/09-guia-instalacion-nuevo-proyecto.md) · web [/docs/install](/docs/install)
+- **Checklist cierre funcional / QA:** [docs/14-checklist-cierre-funcional.md](../docs/14-checklist-cierre-funcional.md)
 - Perfiles y auth: [docs/02-supabase.md](../docs/02-supabase.md)
 - CRUD `/items`: [docs/06-crud-items.md](../docs/06-crud-items.md)
 - `/admin/settings`: [docs/08-admin-settings.md](../docs/08-admin-settings.md)

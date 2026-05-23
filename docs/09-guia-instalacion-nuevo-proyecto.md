@@ -4,6 +4,8 @@ Documentación técnica para clonar, configurar y desplegar la plantilla base en
 
 **Experiencia web (recomendada):** [http://localhost:3000/docs/install](/docs/install) — navegación lateral responsive, anchors y copiar código.
 
+**Cierre funcional (base estable):** antes de implementar un negocio nuevo, completa [14-checklist-cierre-funcional.md](./14-checklist-cierre-funcional.md) (instalación limpia, QA funcional/responsive, Supabase/Vercel, guía `beauty_salon`).
+
 ---
 
 ## 1. Introducción
@@ -104,6 +106,8 @@ Abre **`supabase/README.md`** y ejecuta en el **SQL Editor** de Supabase, **en e
 012-user-active-status.sql
 013-force-temporary-password-change.sql
 014-admin-audit-logs.sql
+015-audit-logs-list-limit.sql
+016-enabled-modules.sql
 ```
 
 | # | Archivo | Depende de |
@@ -113,13 +117,17 @@ Abre **`supabase/README.md`** y ejecuta en el **SQL Editor** de Supabase, **en e
 | 3 | `003-items-price-duration.sql` | 002 |
 | 4 | `004-site-settings.sql` | 001 |
 | 5–7 | `005`–`007` (columnas settings) | 004 |
-| 8 | `008-branding-storage-policies.sql` | 001 |
+| 8 | `008-branding-storage-policies.sql` | 001 (+ bucket `branding`) |
 | 9 | `009-superadmin-and-registration-settings.sql` | 001, 004 |
 | 10–12 | `010`–`012` (módulo `/admin/users`) | 001, 009 |
 | 13 | `013-force-temporary-password-change.sql` | 012 |
 | 14 | `014-admin-audit-logs.sql` | 001 |
+| 15 | `015-audit-logs-list-limit.sql` | 014 |
+| 16 | `016-enabled-modules.sql` | 004 |
 
-**Instalación mínima (solo auth):** solo el `001` (incluye `must_change_password` en instalaciones nuevas).
+**Instalación mínima (solo auth):** solo el `001`.
+
+**Plantilla completa recomendada:** **001–016** sin saltar números.
 
 **Proyectos existentes:** ejecuta solo los scripts que aún no aplicaste (son idempotentes).
 
@@ -195,17 +203,19 @@ Guía completa: [08-admin-settings.md](./08-admin-settings.md).
 
 ## 12. Probar funcionalidades
 
-Checklist antes de producción o entrega al cliente:
+Checklist resumido. **Lista completa:** [14-checklist-cierre-funcional.md](./14-checklist-cierre-funcional.md) (QA funcional, responsive, módulos 11D, deploy).
 
 - [ ] Login y registro (si `allow_public_registration` está activo)
 - [ ] Dashboard y sidebar (labels runtime)
 - [ ] CRUD `/items` según preset
-- [ ] `/perfil`
-- [ ] `/admin` y `/admin/settings`
+- [ ] `/perfil` y cambio de contraseña obligatorio (temporal)
+- [ ] `/admin`, `/admin/users`, `/admin/audit`, `/admin/settings`
+- [ ] Export CSV usuarios y auditoría
+- [ ] Pestaña **Módulos**: desactivar audit/users y verificar guards (11D)
 - [ ] Upload de logo y preview
-- [ ] Responsive móvil (menú hamburguesa en área privada)
+- [ ] Responsive móvil (drawer) y desktop (sidebar)
 - [ ] Reset de config a archivos
-- [ ] Branding runtime (header, auth, dashboard)
+- [ ] `npm run build` sin errores
 
 ---
 
@@ -277,6 +287,7 @@ Módulos que puedes añadir sobre la base:
 |---------|-----------|
 | Guía web | `/docs/install` |
 | SQL orden | `supabase/README.md` |
+| **Checklist cierre / QA** | [14-checklist-cierre-funcional.md](./14-checklist-cierre-funcional.md) |
 | Supabase | [02-supabase.md](./02-supabase.md) |
 | Roles | [05-roles.md](./05-roles.md) |
 | Admin settings | [08-admin-settings.md](./08-admin-settings.md) |
