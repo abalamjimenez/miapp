@@ -1,5 +1,4 @@
--- Fase 6B.1 — Configuración global opcional (una sola fila por instancia)
--- Ejecutar manualmente en Supabase SQL Editor
+-- 004 — Configuración global site_settings (una fila). Requiere 001-profiles-and-roles.sql
 
 create table if not exists public.site_settings (
   id uuid primary key default gen_random_uuid(),

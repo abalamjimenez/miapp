@@ -1,5 +1,4 @@
--- Fase 4B — Precio y duración en public.items
--- Ejecutar manualmente en Supabase SQL Editor (proyectos que ya tienen la tabla items)
+-- 003 — Columnas price y duration_minutes en items (idempotente). Requiere 002-items.sql
 
 alter table public.items
   add column if not exists price numeric(10, 2),

@@ -1,4 +1,4 @@
--- Ejecutar manualmente en Supabase SQL Editor
+-- 001 — Perfiles, roles y RLS (ejecutar primero). Ver supabase/README.md
 
 create table if not exists public.profiles (
   id uuid primary key references auth.users (id) on delete cascade,

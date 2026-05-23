@@ -1,4 +1,4 @@
--- Fase 8C.3 — Tamaño visual del logo (idempotente)
+-- 007 — Tamaño del logo sm|md|lg|xl (idempotente). Requiere 004-site-settings.sql
 
 alter table public.site_settings
   add column if not exists logo_size text;

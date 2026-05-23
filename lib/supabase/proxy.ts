@@ -25,7 +25,7 @@ const AUTH_ENTRY_PATHS = new Set([
 const PRIVATE_PATHS = new Set(["/dashboard", "/perfil", "/protected"]);
 
 function isPublicPath(pathname: string): boolean {
-  return PUBLIC_PATHS.has(pathname);
+  return PUBLIC_PATHS.has(pathname) || pathname.startsWith("/docs");
 }
 
 function isAuthEntryPath(pathname: string): boolean {

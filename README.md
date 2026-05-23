@@ -16,6 +16,8 @@ Incluye autenticación, área privada, perfil editable y despliegue en Vercel.
 - Admins editan por pestañas (7D), previsualizan (7B), confirman cambios importantes (7C), configuran color de acento (8A) o restauran config en `/admin/settings`
 - Color de acento runtime en dashboard, CRUD, sidebar y auth (`AccentButton`, CSS `--site-accent-color`) — Fase 8B
 - Logo `BrandLogo` (inicial, URL o upload a Storage bucket `branding`; tamaño `logo_size` sm/md/lg/xl desde admin) — Fases 8C.1–8C.3
+- Layout privado responsive (sidebar desktop + drawer móvil)
+- **Guía de instalación y reutilización** — web en `/docs/install` y [docs/09-guia-instalacion-nuevo-proyecto.md](./docs/09-guia-instalacion-nuevo-proyecto.md) (Fase 9B)
 - `lib/site-config.ts`, `lib/business-presets.ts`, `lib/business-config.ts`, `lib/site-settings.ts`
 - **Presets por negocio** (`beauty_salon`, `restaurant`, `ecommerce`) activados con `site.business.type`
 - Formulario del CRUD `items` 100% dinámico desde `moduleFields.items` (labels y campos según preset)
@@ -38,6 +40,8 @@ Incluye autenticación, área privada, perfil editable y despliegue en Vercel.
 
 ## Instalación
 
+**Guía completa (recomendada):** [Documentación web `/docs/install`](http://localhost:3000/docs/install) · [Markdown técnico](./docs/09-guia-instalacion-nuevo-proyecto.md)
+
 ```bash
 git clone <tu-repositorio>
 cd mi-app
@@ -54,9 +58,9 @@ Edita `.env.local` con las credenciales de tu proyecto Supabase.
 3. En **Authentication → URL Configuration**, configura:
    - Site URL: tu dominio de producción (o `http://localhost:3000` en local)
    - Redirect URLs: `http://localhost:3000/**`, `https://tu-dominio.vercel.app/**`
-4. Ejecuta el SQL de perfiles: ver `supabase/profiles.sql` y la guía [docs/02-supabase.md](./docs/02-supabase.md).
-5. (Opcional) Ejecuta `supabase/items.sql` para el módulo CRUD en `/items` — [docs/06-crud-items.md](./docs/06-crud-items.md).
-6. (Opcional) Ejecuta `supabase/site-settings.sql` para configuración global en DB — [docs/08-admin-settings.md](./docs/08-admin-settings.md).
+4. Ejecuta los SQL en orden: [supabase/README.md](./supabase/README.md) (empieza por `001-profiles-and-roles.sql`). Guía de perfiles: [docs/02-supabase.md](./docs/02-supabase.md).
+5. (Opcional) Módulo CRUD `/items`: scripts `002` y `003` — [docs/06-crud-items.md](./docs/06-crud-items.md).
+6. (Opcional) Configuración global en DB: scripts `004`–`008` — [docs/08-admin-settings.md](./docs/08-admin-settings.md).
 
 ## Desarrollo local
 
@@ -120,14 +124,15 @@ lib/
   supabase/          # Clientes (no modificar sin necesidad)
 types/               # Tipos TypeScript
 supabase/
-  profiles.sql       # Migración manual de perfiles
-  items.sql                    # Tabla items (instalación inicial)
-  items-4b-price-duration.sql  # Migración precio y duración (proyectos existentes)
-  site-settings.sql            # Config global opcional (una fila)
-  site-settings-8a-accent-color.sql  # Columna accent_color
-  site-settings-8c2a-logo-image-url.sql  # Columna logo_image_url
-  branding-storage.sql                 # RLS bucket Storage branding
-  site-settings-8c3-logo-size.sql      # Columna logo_size
+  README.md                          # Orden de ejecución de migraciones
+  001-profiles-and-roles.sql
+  002-items.sql
+  003-items-price-duration.sql
+  004-site-settings.sql
+  005-site-settings-accent-color.sql
+  006-site-settings-logo-image-url.sql
+  007-site-settings-logo-size.sql
+  008-branding-storage-policies.sql
 docs/                # Documentación
 ```
 
@@ -150,6 +155,7 @@ docs/                # Documentación
 - [06 — CRUD Items (molde genérico)](./docs/06-crud-items.md)
 - [07 — Presets por tipo de negocio](./docs/07-business-presets.md)
 - [08 — Admin configuración (tabs, preview, confirmación)](./docs/08-admin-settings.md)
+- [09 — Guía instalación nuevo proyecto](./docs/09-guia-instalacion-nuevo-proyecto.md) · **Web:** [/docs/install](/docs/install)
 
 ## Licencia
 

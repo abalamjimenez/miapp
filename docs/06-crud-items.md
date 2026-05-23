@@ -65,7 +65,7 @@ Cambia `business_type` en `/admin/settings` y recarga `/items`: verás labels di
 | Pieza | Ubicación |
 |-------|-----------|
 | Tabla | `public.items` |
-| SQL | `supabase/items.sql` |
+| SQL | `supabase/002-items.sql`, `003-items-price-duration.sql` |
 | Tipos | `types/item.ts` |
 | Página | `/items` → `app/(app)/items/page.tsx` |
 | Server Actions | `app/(app)/items/actions.ts` |
@@ -76,8 +76,10 @@ Cada fila tiene `user_id` y **RLS** garantiza que solo el dueño ve, crea, edita
 ## Ejecutar el SQL
 
 1. Abre **Supabase → SQL Editor**.
-2. Si es la primera vez: ejecuta **`supabase/items.sql`**.
-3. Si ya tenías la tabla sin precio/duración: ejecuta **`supabase/items-4b-price-duration.sql`**.
+2. Si es la primera vez: ejecuta **`supabase/002-items.sql`**.
+3. Si ya tenías la tabla sin precio/duración: ejecuta **`supabase/003-items-price-duration.sql`**.
+
+Orden general: [supabase/README.md](../supabase/README.md).
 4. Comprueba en **Table Editor** columnas `price` y `duration_minutes`.
 
 ## Probar `/items`
@@ -107,7 +109,7 @@ En `lib/site-config.ts` → `business.type: "restaurant"` (o edita el preset en 
 
 ### 3. Pasos recomendados
 
-1. Duplica `supabase/items.sql` → `supabase/products.sql` (ajusta columnas).
+1. Duplica `supabase/002-items.sql` → p. ej. `009-products.sql` (ajusta columnas y numera después del último script).
 2. Duplica `types/item.ts` → `types/product.ts`.
 3. Copia `app/(app)/items/` → `app/(app)/productos/`.
 4. Copia `components/items/` → `components/products/`.

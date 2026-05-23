@@ -1,6 +1,5 @@
--- Fase 8C.2B — Políticas RLS para bucket Storage `branding` (público, solo admin escribe)
--- El bucket debe existir en el dashboard: público, límite 2 MB, MIME image/*
--- Ejecutar en Supabase SQL Editor
+-- 008 — Políticas RLS bucket Storage `branding` (público, solo admin escribe)
+-- Requiere 001-profiles-and-roles.sql (is_admin). Crear bucket en dashboard: público, 2 MB, image/*
 
 -- Lectura pública (logo en runtime)
 drop policy if exists "Public read branding objects" on storage.objects;

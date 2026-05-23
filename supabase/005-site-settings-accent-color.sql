@@ -1,5 +1,4 @@
--- Fase 8A — Color de acento configurable (idempotente)
--- Ejecutar en Supabase SQL Editor si ya tienes site_settings creada
+-- 005 — Color de acento (idempotente). Requiere 004-site-settings.sql
 
 alter table public.site_settings
   add column if not exists accent_color text;

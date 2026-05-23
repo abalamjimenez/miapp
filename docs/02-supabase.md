@@ -23,9 +23,13 @@ Incluye al menos:
 - `/auth/update-password`
 - `/dashboard` (tras confirmar email o login)
 
-## SQL — Tabla `profiles`
+## SQL — Migraciones
 
-Ejecuta el contenido de **`supabase/profiles.sql`** en el **SQL Editor** del dashboard.
+Orden completo de scripts: **[supabase/README.md](../supabase/README.md)**.
+
+### Tabla `profiles` (obligatorio)
+
+Ejecuta **`supabase/001-profiles-and-roles.sql`** en el **SQL Editor** del dashboard.
 
 Crea:
 

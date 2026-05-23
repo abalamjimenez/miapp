@@ -73,7 +73,7 @@ Ruta **`/admin/settings`** (solo `admin`): preview de configuración y origen **
 
 Tabla opcional `public.site_settings` (una fila). Si no existe fila, todo sale de `lib/site-config.ts` + presets.
 
-- SQL: `supabase/site-settings.sql`
+- SQL: `supabase/004-site-settings.sql` (y migraciones `005`–`008` según [supabase/README.md](../supabase/README.md))
 - Lectura: `getResolvedSiteConfig()` en `lib/site-settings.ts`
 - Edición (admin): `/admin/settings` → `saveSiteSettings()` — ver [08-admin-settings.md](./08-admin-settings.md)
 - Campo vacío al guardar = `null` en DB = fallback a archivos al leer

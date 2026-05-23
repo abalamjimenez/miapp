@@ -1,4 +1,4 @@
--- Ejecutar manualmente en Supabase SQL Editor (Fase 9 — CRUD Items)
+-- 002 — Tabla items y RLS. Requiere 001-profiles-and-roles.sql
 
 create table if not exists public.items (
   id uuid primary key default gen_random_uuid(),

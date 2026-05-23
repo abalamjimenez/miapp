@@ -1,5 +1,4 @@
--- Fase 8C.2A — Logo por URL (sin upload; idempotente)
--- Ejecutar en Supabase SQL Editor si ya tienes site_settings creada
+-- 006 — Logo por URL (idempotente). Requiere 004-site-settings.sql
 
 alter table public.site_settings
   add column if not exists logo_image_url text;

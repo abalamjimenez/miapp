@@ -107,7 +107,7 @@ Sin rollback, versionado ni historial: solo confirmación visual previa.
 
 ## Color de acento (Fase 8A)
 
-Columna `accent_color` en `public.site_settings` (migración: `supabase/site-settings-8a-accent-color.sql`).
+Columna `accent_color` en `public.site_settings` (migración: `supabase/005-site-settings-accent-color.sql`).
 
 ### Resolución
 
@@ -171,7 +171,7 @@ Sin uploads ni Storage en esta fase.
 
 ## Logo por URL (Fase 8C.2A)
 
-Columna `logo_image_url` en `public.site_settings` (migración: `supabase/site-settings-8c2a-logo-image-url.sql`).
+Columna `logo_image_url` en `public.site_settings` (migración: `supabase/006-site-settings-logo-image-url.sql`).
 
 | Origen | Comportamiento |
 |--------|----------------|
@@ -196,7 +196,7 @@ Bucket existente **`branding`** (público, 2 MB, `image/*`).
 
 Helpers: `lib/storage/branding-storage.ts`, `lib/storage/branding-storage-client.ts`.
 
-SQL RLS: `supabase/branding-storage.sql` (lectura pública, escritura solo `is_admin()`).
+SQL RLS: `supabase/008-branding-storage-policies.sql` (lectura pública, escritura solo `is_admin()`).
 
 Validaciones cliente: PNG/JPEG/WebP/SVG, máx. 2 MB. Preview local mientras sube; `BrandLogo` con fallback si la URL falla.
 
@@ -204,7 +204,7 @@ Al subir un logo nuevo desde Storage, se intenta borrar el archivo anterior del 
 
 ### Tamaño del logo (Fase 8C.3)
 
-Columna `logo_size` (`supabase/site-settings-8c3-logo-size.sql`). Valores: `sm` (32px), `md` (40px), `lg` (56px), `xl` (72px). Default: **md**.
+Columna `logo_size` (`supabase/007-site-settings-logo-size.sql`). Valores: `sm` (32px), `md` (40px), `lg` (56px), `xl` (72px). Default: **md**.
 
 Resolución: DB → fallback archivo → `md`. `BrandLogo` usa `logoSize` del runtime si no se pasa `size` explícito (el hero público sigue forzando `lg`).
 
@@ -265,7 +265,7 @@ Si no existe fila, el guardado hace **INSERT** con `singleton_key = 1`. Si ya ex
 
 ### SQL y permisos
 
-Ejecuta **`supabase/site-settings.sql`** si aún no lo hiciste.
+Ejecuta los scripts **`004`–`008`** según [supabase/README.md](../supabase/README.md) si aún no lo hiciste (`004-site-settings.sql` es la base).
 
 - SELECT: público (anon + authenticated).
 - INSERT/UPDATE/DELETE: solo `profiles.role = 'admin'` (RLS + `public.is_admin()`).

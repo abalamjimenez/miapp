@@ -1,0 +1,41 @@
+# Migraciones SQL (Supabase)
+
+Scripts para ejecutar **en orden** en el **SQL Editor** del dashboard de Supabase al instalar la plantilla en un proyecto nuevo.
+
+Cada archivo es **idempotente** (`if not exists`, etc.): en proyectos existentes puedes ejecutar solo los que falten, respetando las dependencias.
+
+## Orden de ejecución
+
+| # | Archivo | Requisito | Qué crea |
+|---|---------|-----------|----------|
+| 1 | `001-profiles-and-roles.sql` | — | Tabla `profiles`, RLS, triggers, helper `is_admin()` |
+| 2 | `002-items.sql` | 001 | Tabla `items` y políticas RLS |
+| 3 | `003-items-price-duration.sql` | 002 | Columnas `price`, `duration_minutes` en `items` |
+| 4 | `004-site-settings.sql` | 001 | Tabla `site_settings` (config global, una fila) |
+| 5 | `005-site-settings-accent-color.sql` | 004 | Columna `accent_color` |
+| 6 | `006-site-settings-logo-image-url.sql` | 004 | Columna `logo_image_url` |
+| 7 | `007-site-settings-logo-size.sql` | 004 | Columna `logo_size` |
+| 8 | `008-branding-storage-policies.sql` | 001 | Bucket Storage `branding` y políticas RLS |
+
+## Instalación mínima
+
+Solo quieres auth + perfil:
+
+1. `001-profiles-and-roles.sql`
+
+## Instalación recomendada (plantilla completa)
+
+Ejecuta del **001** al **008** en una sola sesión o por pasos, sin saltar números en instalaciones nuevas.
+
+## Proyectos ya en producción
+
+- Si ya ejecutaste scripts con nombres antiguos (`profiles.sql`, `site-settings-8a-accent-color.sql`, etc.), **no hace falta repetir** el mismo cambio: comprueba en Table Editor / Storage qué falta y ejecuta solo el archivo numerado equivalente que aún no hayas aplicado.
+- `003-items-price-duration.sql` solo si `items` existía sin precio/duración.
+
+## Documentación relacionada
+
+- **Guía completa de instalación:** [docs/09-guia-instalacion-nuevo-proyecto.md](../docs/09-guia-instalacion-nuevo-proyecto.md) · web [/docs/install](/docs/install)
+- Perfiles y auth: [docs/02-supabase.md](../docs/02-supabase.md)
+- CRUD `/items`: [docs/06-crud-items.md](../docs/06-crud-items.md)
+- `/admin/settings`: [docs/08-admin-settings.md](../docs/08-admin-settings.md)
+- Roles admin: [docs/05-roles.md](../docs/05-roles.md)

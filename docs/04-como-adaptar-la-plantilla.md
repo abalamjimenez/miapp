@@ -54,7 +54,7 @@ La plantilla ya no incluye componentes demo del starter. Si quieres simplificar 
 
 ## Checklist antes de producción
 
-- [ ] SQL `profiles.sql` ejecutado
+- [ ] SQL `001-profiles-and-roles.sql` ejecutado (ver [supabase/README.md](../supabase/README.md))
 - [ ] Variables en Vercel
 - [ ] Redirect URLs en Supabase
 - [ ] `lib/site.ts` personalizado
