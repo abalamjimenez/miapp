@@ -95,6 +95,7 @@ export function buildPreviewConfigFromDraft(
       logoImageUrl: normalizeLogoImageUrl(draft.logo_image_url),
       logoSize: resolveLogoSize(draft.logo_size),
     },
+    enabledModules: null,
   };
 }
 

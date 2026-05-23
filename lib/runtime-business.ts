@@ -1,5 +1,10 @@
 import "server-only";
 
+import {
+  getDefaultEnabledModules,
+  getModulesForBusinessType,
+} from "@/lib/modules/module-helpers";
+import { resolveEnabledModules } from "@/lib/modules/module-runtime";
 import { routes } from "@/lib/routes";
 import { ROUTES } from "@/lib/routes";
 import {
@@ -21,12 +26,25 @@ export const getRuntimeBusinessState = cache(
     const state = getResolvedBusinessState(resolved.config);
 
     const moduleFields = [...state.moduleFields.items] as ModuleFieldConfig[];
+    const availableModules = getModulesForBusinessType(state.activeBusinessType);
+    const defaultEnabledModules = getDefaultEnabledModules(
+      state.activeBusinessType,
+    );
+    const enabledModules = resolved.config.enabledModules;
+    const resolvedEnabledModules = resolveEnabledModules(
+      state.activeBusinessType,
+      enabledModules,
+    );
 
     return {
       source: resolved.source,
       activeBusinessType: state.activeBusinessType,
       itemsModule: state.modules.items,
       moduleFields,
+      availableModules,
+      defaultEnabledModules,
+      resolvedEnabledModules,
+      enabledModules,
       privateNavItems: [
         {
           label: state.site.dashboardTitle,

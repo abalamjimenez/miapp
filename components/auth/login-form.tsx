@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
 import { AuthCardBrand } from "@/components/auth/auth-card-brand";
 import { AccentButton } from "@/components/branding/brand-accent";
+import { FadeIn } from "@/components/motion/fade-in";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -52,7 +53,8 @@ export function LoginForm({
 
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
-      <Card>
+      <FadeIn>
+        <Card>
         <CardHeader className="pb-2">
           <AuthCardBrand />
         </CardHeader>
@@ -109,6 +111,7 @@ export function LoginForm({
           </form>
         </CardContent>
       </Card>
+      </FadeIn>
     </div>
   );
 }

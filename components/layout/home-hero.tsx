@@ -1,4 +1,5 @@
 import { HomeHeroBrand } from "@/components/layout/home-hero-brand";
+import { HomeHeroMotion } from "@/components/layout/home-hero-motion";
 import { HomeCta } from "@/components/layout/home-cta";
 import { getRuntimeSiteBranding } from "@/lib/runtime-site";
 import { createClient } from "@/lib/supabase/server";
@@ -32,13 +33,13 @@ export async function HomeHero() {
   return (
     <>
       <section className="flex flex-1 flex-col items-center justify-center px-6 py-16">
-        <div className="w-full max-w-2xl text-center space-y-8">
+        <HomeHeroMotion>
           <HomeHeroBrand branding={branding} />
 
           <Suspense fallback={<HomeCtaFallback />}>
             <HomeCtaLoader dashboardTitle={branding.dashboardTitle} />
           </Suspense>
-        </div>
+        </HomeHeroMotion>
       </section>
 
       <footer className="border-t py-8 text-center text-xs text-muted-foreground">

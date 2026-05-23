@@ -77,6 +77,7 @@ const fileBusinessState = buildResolvedBusinessState({
     logoImageUrl: null,
     logoSize: DEFAULT_LOGO_SIZE,
   },
+  enabledModules: null,
 });
 
 export const activeBusinessType = fileBusinessState.activeBusinessType;

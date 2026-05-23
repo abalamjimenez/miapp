@@ -1,4 +1,5 @@
 import type { ItemsModuleConfig } from "@/types/business";
+import type { AppModuleDefinition, AppModuleKey } from "@/types/app-module";
 import type { ModuleFieldConfig } from "@/types/module-field";
 import type { SiteConfigSource } from "@/types/site-settings";
 
@@ -15,4 +16,12 @@ export type RuntimeBusinessSnapshot = {
   moduleFields: ModuleFieldConfig[];
   privateNavItems: RuntimeNavItem[];
   adminNavItems: RuntimeNavItem[];
+  /** Módulos del catálogo disponibles para el preset activo (Fase 11A). */
+  availableModules: AppModuleDefinition[];
+  /** Claves habilitadas por defecto según catálogo y preset. */
+  defaultEnabledModules: AppModuleKey[];
+  /** Módulos activos resueltos (DB → defaults → required). Fase 11B. */
+  resolvedEnabledModules: AppModuleKey[];
+  /** Valor crudo en DB; null = fallback a defaults. */
+  enabledModules: string[] | null;
 };

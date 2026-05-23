@@ -37,6 +37,18 @@ export type {
   RuntimeNavItem,
 } from "./runtime-business";
 export type {
+  AppModuleCategory,
+  AppModuleDefinition,
+  AppModuleIconKey,
+  AppModuleKey,
+  AppModuleNavigation,
+} from "./app-module";
+export {
+  APP_MODULE_CATEGORIES,
+  APP_MODULE_ICON_KEYS,
+  APP_MODULE_KEYS,
+} from "./app-module";
+export type {
   ModuleFieldConfig,
   ModuleFieldOption,
   ModuleFieldType,

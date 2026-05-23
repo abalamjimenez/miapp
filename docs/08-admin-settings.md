@@ -32,6 +32,7 @@ Tras guardar, se revalidan `/`, `/admin/settings`, login, registro y dashboard.
 | **`/dashboard`** (resumen, métricas, CTAs) | `getRuntimeBusinessState()` + `getRuntimeSiteBranding()` |
 | **`lib/routes` hrefs** | Síncrono (`/items`, `/dashboard`, …) |
 | **`lib/modules` / `lib/module-fields` exports** | Síncrono (compatibilidad, Server Actions, imports legacy) |
+| **Catálogo de módulos** (11A) | `getRuntimeBusinessState()` → `availableModules`, `defaultEnabledModules` |
 
 ```ts
 // Server Components

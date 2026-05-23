@@ -36,6 +36,9 @@ function getDatabaseOverrides(row: SiteSettings): (keyof SiteSettings)[] {
   if (row.allow_public_registration !== null) {
     keys.push("allow_public_registration");
   }
+  if (row.enabled_modules !== null) {
+    keys.push("enabled_modules");
+  }
   return keys;
 }
 
@@ -68,6 +71,7 @@ function fileConfigToResolved(): ResolvedSiteConfig {
       logoImageUrl: null,
       logoSize: DEFAULT_LOGO_SIZE,
     },
+    enabledModules: null,
   };
 }
 
@@ -103,6 +107,7 @@ function mergeWithDatabaseRow(row: SiteSettings): ResolvedSiteConfig {
       logoImageUrl: normalizeLogoImageUrl(row.logo_image_url),
       logoSize: resolveLogoSize(row.logo_size ?? file.branding.logoSize),
     },
+    enabledModules: row.enabled_modules ?? null,
   };
 }
 

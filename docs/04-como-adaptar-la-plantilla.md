@@ -42,6 +42,18 @@ Coloca componentes de dominio en:
 - `app/(app)/<modulo>/` — páginas privadas
 - `lib/data/<modulo>.ts` — consultas servidor
 
+## Catálogo de módulos (Fase 11A)
+
+La plantilla define módulos explícitos en **`lib/modules/modules-catalog.ts`** (`items`, `users`, `audit`, `settings`, `branches`).
+
+Para añadir un módulo nuevo:
+
+1. Regístralo en el catálogo con `key`, `category`, `availableIn` y `navigation`.
+2. Crea rutas en `app/(app)/` y entradas en `lib/routes.ts`.
+3. En fases futuras podrás activarlo/desactivarlo desde settings; hoy el sidebar no usa el catálogo aún.
+
+Ver [13-modulos-y-arquitectura.md](./13-modulos-y-arquitectura.md).
+
 ## Paso 5 — Landing pública
 
 Edita `app/page.tsx` o crea secciones en `components/shared/` (hero, features, CTA) usando `site.appName` y `site.appDescription`.

@@ -17,6 +17,7 @@ export type SiteSettings = {
   logo_image_url: string | null;
   logo_size: string | null;
   allow_public_registration: boolean | null;
+  enabled_modules: string[] | null;
   created_at: string;
   updated_at: string;
 };
@@ -36,6 +37,7 @@ export type SiteSettingsInsert = {
   logo_image_url?: string | null;
   logo_size?: string | null;
   allow_public_registration?: boolean | null;
+  enabled_modules?: string[] | null;
 };
 
 export type SiteSettingsUpdate = SiteSettingsInsert;
@@ -63,6 +65,8 @@ export type ResolvedSiteConfig = {
     logoImageUrl?: string | null;
     logoSize: BrandLogoSize;
   };
+  /** NULL = usar defaults del preset; array = selección explícita en DB. */
+  enabledModules: string[] | null;
 };
 
 export type ResolvedSiteConfigResult = {

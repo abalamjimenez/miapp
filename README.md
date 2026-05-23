@@ -19,6 +19,7 @@ Incluye autenticación, área privada, perfil editable y despliegue en Vercel.
 - **Filtros y búsqueda** en `/admin/users` y `/admin/audit` (search params en URL) — Fase 10F
 - **Paginación** reutilizable (`page`, `perPage`) en módulos admin — Fase 10G
 - **Exportación CSV** de usuarios y auditoría (filtros respetados, sin contraseñas) — Fase 10H
+- **Catálogo centralizado de módulos** (tipos, helpers, lectura en runtime) — Fase 11A
 - Tabla `public.profiles` con RLS y triggers
 - Server Actions para actualizar perfil y contraseña
 - Configuración híbrida: archivos + `public.site_settings`; branding, metadata, menú, `/items` y `/dashboard` en runtime (6C)
@@ -127,6 +128,7 @@ lib/
   business-presets.ts    # Textos y campos por tipo de negocio
   business-config.ts     # Resuelve preset activo → site, modules, moduleFields
   site.ts                # Reexporta site resuelto
+  modules/             # Catálogo centralizado (11A)
   modules.ts             # Reexporta textos del módulo items
   module-fields.ts       # Campos síncronos (compat)
   runtime-business.ts    # Módulos y navegación runtime
@@ -173,6 +175,7 @@ docs/                # Documentación
 - [10 — Superadmin y registro público](./docs/10-superadmin-y-registro-publico.md)
 - [11 — Módulo usuarios `/admin/users`](./docs/11-modulo-usuarios.md)
 - [12 — Auditoría administrativa `/admin/audit`](./docs/12-auditoria-administrativa.md)
+- [13 — Módulos y arquitectura (catálogo 11A)](./docs/13-modulos-y-arquitectura.md)
 
 ## Licencia
 

@@ -8,6 +8,8 @@ import {
 } from "@/components/branding/brand-accent";
 import { BrandLogo } from "@/components/branding/brand-logo";
 import { useRuntimeSiteBranding } from "@/components/layout/site-branding-provider";
+import { FadeIn } from "@/components/motion/fade-in";
+import { StaggerItem, StaggerList } from "@/components/motion/stagger-list";
 import {
   Card,
   CardContent,
@@ -36,6 +38,7 @@ export function DashboardOverview({
 
   return (
     <div className="flex flex-col gap-6">
+      <FadeIn>
       <Card>
         <CardHeader>
           <div className="flex flex-wrap items-center gap-3 mb-2">
@@ -64,14 +67,18 @@ export function DashboardOverview({
           <p>{copy.overviewText}</p>
         </CardContent>
       </Card>
+      </FadeIn>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <StaggerList className="grid gap-4 sm:grid-cols-2 list-none p-0 m-0">
+        <StaggerItem className="list-none">
         <Card>
           <CardHeader className="pb-2">
             <CardDescription>{copy.metrics.totalLabel}</CardDescription>
             <CardTitle className="text-3xl tabular-nums">{itemsCount}</CardTitle>
           </CardHeader>
         </Card>
+        </StaggerItem>
+        <StaggerItem className="list-none">
         <Card style={getAccentMetricCardStyle(accentColor)}>
           <CardHeader className="pb-2">
             <div className="flex items-center justify-between gap-2">
@@ -83,8 +90,10 @@ export function DashboardOverview({
             </CardTitle>
           </CardHeader>
         </Card>
-      </div>
+        </StaggerItem>
+      </StaggerList>
 
+      <FadeIn delay={0.12}>
       <Card>
         <CardHeader>
           <CardTitle className="text-base">Acciones rápidas</CardTitle>
@@ -104,6 +113,7 @@ export function DashboardOverview({
           </AccentLink>
         </CardContent>
       </Card>
+      </FadeIn>
     </div>
   );
 }
