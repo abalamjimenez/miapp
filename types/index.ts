@@ -20,6 +20,7 @@ export {
 } from "./roles";
 export type { UserRole } from "./roles";
 export type { AdminUserListItem, AdminUsersListResult } from "./admin-user";
+export type { AdminAuditLogItem } from "./admin-audit-log";
 export { ITEM_STATUSES } from "./item";
 export type { Item, ItemInsert, ItemStatus, ItemUpdate } from "./item";
 export type {

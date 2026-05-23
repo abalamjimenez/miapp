@@ -1,5 +1,8 @@
 "use server";
 
+import { ADMIN_AUDIT_ACTIONS } from "@/lib/audit/admin-audit-actions";
+import { createAdminAuditLog } from "@/lib/audit/admin-audit-log";
+import { getSettingsChangedFields } from "@/lib/audit/settings-audit-metadata";
 import { getCurrentProfile } from "@/lib/auth/get-current-profile";
 import { ROUTES } from "@/lib/routes";
 import {
@@ -91,6 +94,21 @@ export async function saveSiteSettings(
   }
 
   revalidateSiteSettingsPaths();
+
+  const changedFields = existing
+    ? getSettingsChangedFields(existing, row)
+    : Object.keys(row);
+
+  void createAdminAuditLog({
+    action: ADMIN_AUDIT_ACTIONS.SETTINGS_UPDATED,
+    targetType: "settings",
+    targetId: existing?.id ?? "site_settings",
+    metadata: {
+      source: "database",
+      changed_fields: changedFields,
+    },
+  });
+
   return { success: true };
 }
 
@@ -123,5 +141,16 @@ export async function resetSiteSettings(
   }
 
   revalidateSiteSettingsPaths();
+
+  void createAdminAuditLog({
+    action: ADMIN_AUDIT_ACTIONS.SETTINGS_RESET,
+    targetType: "settings",
+    targetId: existing?.id ?? "site_settings",
+    metadata: {
+      source_after: "file",
+      had_database_row: Boolean(existing),
+    },
+  });
+
   redirect(ROUTES.ADMIN_SETTINGS);
 }

@@ -324,6 +324,17 @@ Ejecuta los scripts **`004`–`008`** según [supabase/README.md](../supabase/RE
 
 Helper: `buildDashboardCopyFromRuntime()` en `lib/dashboard-runtime.ts`.
 
+## Auditoría (10E)
+
+Al **guardar** o **restaurar** la configuración global se registran logs:
+
+| Acción | `action` |
+|--------|----------|
+| Guardar en DB | `settings.updated` (metadata: `changed_fields`, `source: database`) |
+| Restaurar a archivos | `settings.reset` (metadata: `source_after: file`) |
+
+Consulta el historial en **`/admin/audit`**. Detalle: [12-auditoria-administrativa.md](./12-auditoria-administrativa.md).
+
 ## Próxima fase
 
 Runtime en perfil y resto de pantallas; widgets y analytics avanzados.

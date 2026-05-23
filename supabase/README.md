@@ -21,6 +21,7 @@ Cada archivo es **idempotente** (`if not exists`, etc.): en proyectos existentes
 | 11 | `011-user-role-management.sql` | 001, 010 | Cambio de rol solo superadmin (`admin_update_user_role`) |
 | 12 | `012-user-active-status.sql` | 001, 011 | `is_active`, activar/desactivar (`admin_update_user_active_status`) |
 | 13 | `013-force-temporary-password-change.sql` | 001, 012 | `must_change_password`, listado admin actualizado |
+| 14 | `014-admin-audit-logs.sql` | 001 | Tabla `admin_audit_logs`, RPC insert/list |
 
 ## Instalación mínima
 
@@ -30,7 +31,7 @@ Solo quieres auth + perfil:
 
 ## Instalación recomendada (plantilla completa)
 
-Ejecuta del **001** al **013** en una sola sesión o por pasos, sin saltar números en instalaciones nuevas.
+Ejecuta del **001** al **014** en una sola sesión o por pasos, sin saltar números en instalaciones nuevas.
 
 ## Proyectos ya en producción
 

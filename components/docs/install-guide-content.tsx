@@ -344,7 +344,7 @@ export function InstallGuideContent() {
                 "Dashboard y sidebar con labels runtime",
                 "CRUD /items según preset de negocio",
                 "Perfil editable",
-                "Panel /admin y /admin/settings",
+                "Panel /admin, /admin/settings y /admin/audit",
                 "Upload de logo y preview en settings",
                 "Responsive móvil (menú hamburguesa en área privada)",
                 "Reset de configuración a archivos",

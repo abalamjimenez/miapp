@@ -103,6 +103,7 @@ Abre **`supabase/README.md`** y ejecuta en el **SQL Editor** de Supabase, **en e
 011-user-role-management.sql
 012-user-active-status.sql
 013-force-temporary-password-change.sql
+014-admin-audit-logs.sql
 ```
 
 | # | Archivo | Depende de |
@@ -116,6 +117,7 @@ Abre **`supabase/README.md`** y ejecuta en el **SQL Editor** de Supabase, **en e
 | 9 | `009-superadmin-and-registration-settings.sql` | 001, 004 |
 | 10–12 | `010`–`012` (módulo `/admin/users`) | 001, 009 |
 | 13 | `013-force-temporary-password-change.sql` | 012 |
+| 14 | `014-admin-audit-logs.sql` | 001 |
 
 **Instalación mínima (solo auth):** solo el `001` (incluye `must_change_password` en instalaciones nuevas).
 

@@ -22,6 +22,7 @@ Listado administrativo, **cambio de roles** (10B.2), **activar/desactivar** cuen
 | `011-user-role-management.sql` | Cambio de rol |
 | `012-user-active-status.sql` | Columna `is_active`, `count_active_superadmins()`, `admin_update_user_active_status()`, listado actualizado |
 | `013-force-temporary-password-change.sql` | `must_change_password`, listado admin con estado de contraseña |
+| `014-admin-audit-logs.sql` | Tabla `admin_audit_logs` y RPCs de auditoría |
 
 El listado, roles y estado activo **no** usan `service_role` (RPC + RLS). La **creación de usuarios** (10C.1) sí usa la Admin API **solo en servidor** (`lib/supabase/admin.ts`).
 
@@ -109,7 +110,7 @@ Si `is_active = false`:
 
 ## Limitaciones
 
-Sin eliminar usuarios, invitaciones por email, reset por email automático ni auditoría (fases futuras).
+Sin eliminar usuarios ni invitaciones/reset por email automático (fases futuras). Auditoría básica: [12-auditoria-administrativa.md](./12-auditoria-administrativa.md).
 
 ## Cambio de contraseña desde perfil (10C.2)
 
@@ -167,10 +168,10 @@ No se guarda la contraseña en DB ni se envía correo automático (fase futura).
 
 Archivos: `resetUserPasswordAction`, `lib/users/reset-user-password-admin.ts`, `components/users/user-password-reset-actions.tsx`, `components/users/temporary-password-field.tsx`.
 
-### TODO (fases futuras)
+### Auditoría (10E)
 
-- Reset password por email / invitaciones
-- Auditoría de cambios
+Las acciones de usuarios anteriores generan logs consultables en **`/admin/audit`** (admin y superadmin). Ver [12-auditoria-administrativa.md](./12-auditoria-administrativa.md).
+
 - Auditoría de cambios
 
 ## Roadmap
@@ -181,4 +182,5 @@ Archivos: `resetUserPasswordAction`, `lib/users/reset-user-password-admin.ts`, `
 | **10C.2** | Cambio de contraseña en `/perfil` (hecho) |
 | **10C.3** | Obligatorio cambiar temporal antes de usar la app (hecho) |
 | **10D** | Reset contraseña temporal por superadmin (hecho) |
-| **10E+** | Invitaciones, reset por email, auditoría |
+| **10E** | Auditoría administrativa `/admin/audit` (hecho) |
+| **10F+** | Invitaciones, reset por email, auditoría ampliada |

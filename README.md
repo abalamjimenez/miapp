@@ -15,6 +15,7 @@ Incluye autenticación, área privada, perfil editable y despliegue en Vercel.
 - **`/perfil` → Seguridad**: cambio de contraseña propia (`auth.updateUser`, sin `service_role`) — Fase 10C.2
 - **Cambio obligatorio** tras alta con password temporal (`must_change_password`, bloqueo de rutas hasta `/perfil`) — Fase 10C.3
 - **Reset de contraseña** por superadmin desde `/admin/users` (Admin API + `must_change_password`) — Fase 10D
+- **Auditoría administrativa** en `/admin/audit` (usuarios, settings; sin contraseñas en logs) — Fase 10E
 - Tabla `public.profiles` con RLS y triggers
 - Server Actions para actualizar perfil y contraseña
 - Configuración híbrida: archivos + `public.site_settings`; branding, metadata, menú, `/items` y `/dashboard` en runtime (6C)
@@ -168,6 +169,7 @@ docs/                # Documentación
 - [09 — Guía instalación nuevo proyecto](./docs/09-guia-instalacion-nuevo-proyecto.md) · **Web:** [/docs/install](/docs/install)
 - [10 — Superadmin y registro público](./docs/10-superadmin-y-registro-publico.md)
 - [11 — Módulo usuarios `/admin/users`](./docs/11-modulo-usuarios.md)
+- [12 — Auditoría administrativa `/admin/audit`](./docs/12-auditoria-administrativa.md)
 
 ## Licencia
 

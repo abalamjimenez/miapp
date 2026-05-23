@@ -54,6 +54,10 @@ export const getRuntimeBusinessState = cache(
           label: routes.adminSettings.label,
           href: ROUTES.ADMIN_SETTINGS,
         },
+        {
+          label: routes.adminAudit.label,
+          href: ROUTES.ADMIN_AUDIT,
+        },
       ],
     };
   },

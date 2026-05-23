@@ -2,6 +2,8 @@
 
 import { getCurrentProfile } from "@/lib/auth/get-current-profile";
 import { canManageUsers } from "@/lib/auth/permissions";
+import { ADMIN_AUDIT_ACTIONS } from "@/lib/audit/admin-audit-actions";
+import { createAdminAuditLog } from "@/lib/audit/admin-audit-log";
 import { parseTemporaryPasswordFromForm } from "@/lib/auth/validate-password";
 import { createUserWithAdminApi } from "@/lib/users/create-user-admin";
 import { validateCreateUserForm } from "@/lib/users/create-user-validation";
@@ -93,6 +95,17 @@ export async function updateUserRoleAction(
 
   revalidatePath(ROUTES.ADMIN_USERS);
 
+  void createAdminAuditLog({
+    action: ADMIN_AUDIT_ACTIONS.USER_ROLE_CHANGED,
+    targetType: "user",
+    targetId: targetUserId,
+    targetEmail: target.email,
+    metadata: {
+      previous_role: target.role,
+      new_role: newRoleRaw,
+    },
+  });
+
   return {
     success: true,
     userId: targetUserId,
@@ -180,6 +193,19 @@ export async function updateUserActiveStatusAction(
 
   revalidatePath(ROUTES.ADMIN_USERS);
 
+  void createAdminAuditLog({
+    action: newIsActive
+      ? ADMIN_AUDIT_ACTIONS.USER_ACTIVATED
+      : ADMIN_AUDIT_ACTIONS.USER_DEACTIVATED,
+    targetType: "user",
+    targetId: targetUserId,
+    targetEmail: target.email,
+    metadata: {
+      previous_is_active: target.isActive,
+      new_is_active: newIsActive,
+    },
+  });
+
   return {
     success: true,
     userId: targetUserId,
@@ -219,6 +245,18 @@ export async function createUserWithTemporaryPasswordAction(
     }
 
     revalidatePath(ROUTES.ADMIN_USERS);
+
+    void createAdminAuditLog({
+      action: ADMIN_AUDIT_ACTIONS.USER_CREATED,
+      targetType: "user",
+      targetId: result.userId,
+      targetEmail: result.email,
+      metadata: {
+        role: parsed.data.role,
+        is_active: parsed.data.isActive,
+        must_change_password: true,
+      },
+    });
 
     return {
       success: true,
@@ -287,6 +325,17 @@ export async function resetUserPasswordAction(
     }
 
     revalidatePath(ROUTES.ADMIN_USERS);
+
+    void createAdminAuditLog({
+      action: ADMIN_AUDIT_ACTIONS.USER_PASSWORD_RESET,
+      targetType: "user",
+      targetId: targetUserId,
+      targetEmail: target.email,
+      metadata: {
+        must_change_password: true,
+        password_logged: false,
+      },
+    });
 
     return {
       success: true,

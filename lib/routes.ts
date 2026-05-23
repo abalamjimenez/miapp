@@ -44,6 +44,10 @@ export const routes = {
     label: "Usuarios",
     href: "/admin/users",
   },
+  adminAudit: {
+    label: "Auditoría",
+    href: "/admin/audit",
+  },
 } as const;
 
 export const privateNavItems = [
@@ -56,6 +60,7 @@ export const adminNavItems = [
   routes.admin,
   routes.adminUsers,
   routes.adminSettings,
+  routes.adminAudit,
 ] as const;
 
 /** Hrefs para redirects y Server Actions (compatibilidad) */
@@ -68,6 +73,7 @@ export const ROUTES = {
   ADMIN: routes.admin.href,
   ADMIN_SETTINGS: routes.adminSettings.href,
   ADMIN_USERS: routes.adminUsers.href,
+  ADMIN_AUDIT: routes.adminAudit.href,
   ITEMS: routes.items.href,
 } as const;
 
