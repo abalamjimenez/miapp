@@ -18,6 +18,7 @@ create table if not exists public.site_settings (
   accent_color text,
   logo_image_url text,
   logo_size text,
+  allow_public_registration boolean,
 
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
@@ -36,7 +37,7 @@ as $$
     select 1
     from public.profiles
     where id = auth.uid()
-      and role = 'admin'
+      and role in ('admin', 'superadmin')
   );
 $$;
 

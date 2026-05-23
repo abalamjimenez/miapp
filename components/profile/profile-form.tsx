@@ -14,7 +14,6 @@ import { Label } from "@/components/ui/label";
 import { PageHeader } from "@/components/shared/page-header";
 import { routes } from "@/lib/routes";
 import type { Profile } from "@/types";
-import type { UserRole } from "@/types/roles";
 import { useActionState } from "react";
 
 const initialState: UpdateProfileState = {};
@@ -23,7 +22,7 @@ type ProfileFormProps = {
   email: string | null;
   userId: string | null;
   profile: Profile | null;
-  roleDisplay: UserRole;
+  roleDisplay: string;
 };
 
 export function ProfileForm({
@@ -66,7 +65,7 @@ export function ProfileForm({
           </div>
           <div className="grid gap-2 sm:grid-cols-[120px_1fr] sm:items-center">
             <Label className="text-muted-foreground">Rol</Label>
-            <p className="text-sm capitalize">{roleDisplay}</p>
+            <p className="text-sm">{roleDisplay}</p>
             <p className="sm:col-span-2 text-xs text-muted-foreground">
               El rol solo puede cambiarse desde Supabase (no es editable aquí).
             </p>

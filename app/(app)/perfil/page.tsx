@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { ROUTES } from "@/lib/routes";
 import { site } from "@/lib/site";
 import type { Profile } from "@/types";
-import { normalizeRole } from "@/types/roles";
+import { formatRoleLabel, normalizeRole } from "@/types/roles";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
@@ -58,7 +58,7 @@ async function PerfilContent() {
       email={email}
       userId={userId}
       profile={profile}
-      roleDisplay={profile?.role ?? site.defaultRole}
+      roleDisplay={formatRoleLabel(profile?.role ?? site.defaultRole)}
     />
   );
 }

@@ -13,13 +13,20 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+type LoginFormProps = React.ComponentPropsWithoutRef<"div"> & {
+  deactivatedMessage?: string;
+};
+
 export function LoginForm({
   className,
+  deactivatedMessage,
   ...props
-}: React.ComponentPropsWithoutRef<"div">) {
+}: LoginFormProps) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(
+    deactivatedMessage ?? null,
+  );
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
   const handleLogin = async (e: React.FormEvent) => {

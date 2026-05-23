@@ -6,6 +6,7 @@ create table if not exists public.profiles (
   phone text,
   avatar_url text,
   role text not null default 'user',
+  is_active boolean not null default true,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -80,3 +81,10 @@ create trigger on_auth_user_created
 insert into public.profiles (id)
 select id from auth.users
 on conflict (id) do nothing;
+
+alter table public.profiles
+  drop constraint if exists profiles_role_check;
+
+alter table public.profiles
+  add constraint profiles_role_check
+  check (role in ('user', 'admin', 'superadmin'));

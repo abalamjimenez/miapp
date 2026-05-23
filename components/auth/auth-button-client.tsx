@@ -6,9 +6,13 @@ import { ROUTES } from "@/lib/routes";
 
 type AuthButtonClientProps = {
   email?: string;
+  allowPublicRegistration?: boolean;
 };
 
-export function AuthButtonClient({ email }: AuthButtonClientProps) {
+export function AuthButtonClient({
+  email,
+  allowPublicRegistration = true,
+}: AuthButtonClientProps) {
   if (email) {
     return (
       <div className="flex items-center gap-4">
@@ -23,9 +27,11 @@ export function AuthButtonClient({ email }: AuthButtonClientProps) {
       <AccentButtonLink href={ROUTES.LOGIN} variant="outline" className="h-8 px-3 text-xs">
         Iniciar sesión
       </AccentButtonLink>
-      <AccentButtonLink href={ROUTES.REGISTER} className="h-8 px-3 text-xs">
-        Registrarme
-      </AccentButtonLink>
+      {allowPublicRegistration ? (
+        <AccentButtonLink href={ROUTES.REGISTER} className="h-8 px-3 text-xs">
+          Registrarme
+        </AccentButtonLink>
+      ) : null}
     </div>
   );
 }

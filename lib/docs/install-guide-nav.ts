@@ -14,6 +14,7 @@ export const INSTALL_GUIDE_NAV: InstallGuideNavItem[] = [
   { id: "proyecto-local", title: "Proyecto local" },
   { id: "primer-usuario", title: "Primer usuario" },
   { id: "rol-admin", title: "Rol admin" },
+  { id: "superadmin-registro", title: "Superadmin y registro" },
   { id: "admin-settings", title: "/admin/settings" },
   { id: "probar-funcionalidades", title: "Probar funcionalidades" },
   { id: "deploy-vercel", title: "Deploy en Vercel" },
@@ -34,4 +35,5 @@ export const SQL_MIGRATION_FILES = [
   "006-site-settings-logo-image-url.sql",
   "007-site-settings-logo-size.sql",
   "008-branding-storage-policies.sql",
+  "009-superadmin-and-registration-settings.sql",
 ] as const;

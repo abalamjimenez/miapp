@@ -29,6 +29,16 @@ const DB_OVERRIDE_KEYS: (keyof SiteSettings)[] = [
   "logo_size",
 ];
 
+function getDatabaseOverrides(row: SiteSettings): (keyof SiteSettings)[] {
+  const keys = DB_OVERRIDE_KEYS.filter(
+    (key) => row[key] != null && row[key] !== "",
+  );
+  if (row.allow_public_registration !== null) {
+    keys.push("allow_public_registration");
+  }
+  return keys;
+}
+
 function fileConfigToResolved(): ResolvedSiteConfig {
   const branding = siteConfig.branding as {
     logoText: string;
@@ -43,6 +53,7 @@ function fileConfigToResolved(): ResolvedSiteConfig {
     appUrl: siteConfig.appUrl,
     dashboardTitle: siteConfig.dashboardTitle,
     defaultRole: siteConfig.defaultRole,
+    allowPublicRegistration: siteConfig.allowPublicRegistration,
     business: {
       type: siteConfig.business.type,
       name: siteConfig.business.name,
@@ -60,10 +71,6 @@ function fileConfigToResolved(): ResolvedSiteConfig {
   };
 }
 
-function getDatabaseOverrides(row: SiteSettings): (keyof SiteSettings)[] {
-  return DB_OVERRIDE_KEYS.filter((key) => row[key] != null && row[key] !== "");
-}
-
 function mergeWithDatabaseRow(row: SiteSettings): ResolvedSiteConfig {
   const file = fileConfigToResolved();
   const businessType = row.business_type ?? file.business.type;
@@ -75,6 +82,8 @@ function mergeWithDatabaseRow(row: SiteSettings): ResolvedSiteConfig {
     appUrl: row.app_url ?? file.appUrl,
     dashboardTitle: file.dashboardTitle,
     defaultRole: file.defaultRole,
+    allowPublicRegistration:
+      row.allow_public_registration ?? file.allowPublicRegistration,
     business: {
       type: row.business_type ?? file.business.type,
       name: row.business_name ?? file.business.name,

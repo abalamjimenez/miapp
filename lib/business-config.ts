@@ -61,6 +61,7 @@ const fileBusinessState = buildResolvedBusinessState({
   appUrl: siteConfig.appUrl,
   dashboardTitle: siteConfig.dashboardTitle,
   defaultRole: siteConfig.defaultRole,
+  allowPublicRegistration: siteConfig.allowPublicRegistration,
   business: {
     type: siteConfig.business.type,
     name: siteConfig.business.name,

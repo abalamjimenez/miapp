@@ -9,7 +9,9 @@ Incluye autenticación, área privada, perfil editable y despliegue en Vercel.
 - **Next.js** (App Router) + **TypeScript** + **Tailwind CSS** + **shadcn/ui**
 - **Supabase Auth** con cookies (`@supabase/ssr`) y proxy de sesión
 - Rutas públicas: `/`, `/login`, `/registro`
-- Rutas privadas: `/dashboard`, `/perfil`, `/items`, `/admin`, `/admin/settings` (edición de config global, solo `admin`)
+- Rutas privadas: `/dashboard`, `/perfil`, `/items`, `/admin`, `/admin/users`, `/admin/settings` (admin y superadmin)
+- Rol **superadmin** y registro público configurable (`allow_public_registration`) — Fase 10A
+- Módulo **`/admin/users`** (listado, roles, activar/desactivar y **crear usuarios con password temporal**) — Fases 10B.1–10C.1
 - Tabla `public.profiles` con RLS y triggers
 - Server Action para actualizar perfil
 - Configuración híbrida: archivos + `public.site_settings`; branding, metadata, menú, `/items` y `/dashboard` en runtime (6C)
@@ -49,7 +51,7 @@ npm install
 cp .env.example .env.local
 ```
 
-Edita `.env.local` con las credenciales de tu proyecto Supabase.
+Edita `.env.local` con las credenciales de tu proyecto Supabase (`NEXT_PUBLIC_*` y, para crear usuarios desde `/admin/users`, `SUPABASE_SERVICE_ROLE_KEY` **solo servidor** — ver `.env.example`).
 
 ## Configuración de Supabase
 
@@ -60,7 +62,8 @@ Edita `.env.local` con las credenciales de tu proyecto Supabase.
    - Redirect URLs: `http://localhost:3000/**`, `https://tu-dominio.vercel.app/**`
 4. Ejecuta los SQL en orden: [supabase/README.md](./supabase/README.md) (empieza por `001-profiles-and-roles.sql`). Guía de perfiles: [docs/02-supabase.md](./docs/02-supabase.md).
 5. (Opcional) Módulo CRUD `/items`: scripts `002` y `003` — [docs/06-crud-items.md](./docs/06-crud-items.md).
-6. (Opcional) Configuración global en DB: scripts `004`–`008` — [docs/08-admin-settings.md](./docs/08-admin-settings.md).
+6. (Opcional) Configuración global en DB: scripts `004`–`009` — [docs/08-admin-settings.md](./docs/08-admin-settings.md).
+7. Promover primer **superadmin** y revisar registro público — [docs/10-superadmin-y-registro-publico.md](./docs/10-superadmin-y-registro-publico.md).
 
 ## Desarrollo local
 
@@ -133,6 +136,10 @@ supabase/
   006-site-settings-logo-image-url.sql
   007-site-settings-logo-size.sql
   008-branding-storage-policies.sql
+  009-superadmin-and-registration-settings.sql
+  010-admin-users-list.sql
+  011-user-role-management.sql
+  012-user-active-status.sql
 docs/                # Documentación
 ```
 
@@ -156,6 +163,8 @@ docs/                # Documentación
 - [07 — Presets por tipo de negocio](./docs/07-business-presets.md)
 - [08 — Admin configuración (tabs, preview, confirmación)](./docs/08-admin-settings.md)
 - [09 — Guía instalación nuevo proyecto](./docs/09-guia-instalacion-nuevo-proyecto.md) · **Web:** [/docs/install](/docs/install)
+- [10 — Superadmin y registro público](./docs/10-superadmin-y-registro-publico.md)
+- [11 — Módulo usuarios `/admin/users`](./docs/11-modulo-usuarios.md)
 
 ## Licencia
 

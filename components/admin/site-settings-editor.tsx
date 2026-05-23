@@ -17,6 +17,7 @@ import { SiteSettingsLogoUpload } from "@/components/admin/site-settings-logo-up
 import { SiteSettingsBrandingPreview } from "@/components/admin/site-settings-branding-preview";
 import { SiteSettingsImpactWarning } from "@/components/admin/site-settings-impact-warning";
 import { SiteSettingsPresetsTab } from "@/components/admin/site-settings-presets-tab";
+import { SiteSettingsRegistrationField } from "@/components/admin/site-settings-registration-field";
 import { SiteSettingsPreviewPanel } from "@/components/admin/site-settings-preview";
 import { SiteSettingsSaveConfirmDialog } from "@/components/admin/site-settings-save-confirm";
 import {
@@ -190,6 +191,10 @@ export function SiteSettingsEditor({
                   placeholder="https://ejemplo.com"
                 />
               </SettingsField>
+              <SiteSettingsRegistrationField
+                draft={draft}
+                onDraftChange={setDraft}
+              />
             </TabsContent>
 
             <TabsContent value="business">

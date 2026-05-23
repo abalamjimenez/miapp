@@ -1,21 +1,21 @@
-# Roles (user / admin)
+# Roles (user / admin / superadmin)
 
-La plantilla define dos roles en `public.profiles.role`:
+La plantilla define tres roles en `public.profiles.role`:
 
 | Rol | Valor | Acceso |
 |-----|-------|--------|
-| Usuario | `user` | Dashboard, perfil (por defecto al registrarse) |
-| Administrador | `admin` | Lo anterior + `/admin` |
+| Usuario | `user` | Dashboard, perfil, items (por defecto al registrarse) |
+| Administrador | `admin` | Lo anterior + `/admin`, `/admin/settings` |
+| Superadmin | `superadmin` | **Mismos permisos que admin** en la Fase 10A; reservado para futuras fases |
 
 Tipos y helpers en el código:
 
-- `types/roles.ts` — `UserRole`, `isAdmin()`, `normalizeRole()`
-- `lib/auth/get-current-profile.ts` — `getCurrentProfile()`, `requireAdmin()`
+- `types/roles.ts` — `UserRole`, `isAdminRole()`, `isSuperAdminRole()`, `formatRoleLabel()`, `normalizeRole()`
+- `lib/auth/get-current-profile.ts` — `getCurrentProfile()`, `requireAdmin()`, `requireSuperAdmin()`
 
-## Asignar un administrador (SQL)
+`isAdmin()` es alias de `isAdminRole()` (admin **o** superadmin).
 
-1. Obtén el `id` del usuario en **Authentication → Users** o en `public.profiles`.
-2. Ejecuta en el **SQL Editor**:
+## Asignar administrador (SQL)
 
 ```sql
 update public.profiles
@@ -23,17 +23,21 @@ set role = 'admin'
 where id = 'USER_ID';
 ```
 
-Sustituye `USER_ID` por el UUID real, por ejemplo:
+## Asignar superadmin (SQL)
+
+Recomendado para el **primer operador** de la instancia. Ver [10-superadmin-y-registro-publico.md](./10-superadmin-y-registro-publico.md).
 
 ```sql
 update public.profiles
-set role = 'admin'
-where id = 'a1b2c3d4-e5f6-7890-abcd-ef1234567890';
+set role = 'superadmin'
+where id = 'USER_ID';
 ```
 
-3. Cierra sesión y vuelve a entrar (o recarga `/perfil`) para ver el enlace **Admin** en el sidebar.
+1. Obtén el `id` en **Authentication → Users**.
+2. Ejecuta el SQL.
+3. Cierra sesión y vuelve a entrar.
 
-## Quitar rol admin
+## Quitar privilegios
 
 ```sql
 update public.profiles
@@ -41,21 +45,28 @@ set role = 'user'
 where id = 'USER_ID';
 ```
 
-## Rutas `/admin` y `/admin/settings`
+## Rutas `/admin`, `/admin/users` y `/admin/settings`
 
 - Requiere sesión (layout `(app)` + proxy).
-- `requireAdmin()` redirige a `/dashboard` si el rol no es `admin`.
-- El sidebar admin muestra **Administración** y **Configuración** solo a usuarios `admin`.
-- `/admin/settings` (Fase 6A): vista previa de la plantilla; solo lectura. Ver [08-admin-settings.md](./08-admin-settings.md).
+- `requireAdmin()` redirige a `/dashboard` si el rol no es admin ni superadmin.
+- El sidebar muestra **Administración**, **Usuarios** y **Configuración** para `isAdminRole()`.
+- Listado y roles: [11-modulo-usuarios.md](./11-modulo-usuarios.md) (`/admin/users`; cambio de rol solo **superadmin**, 10B.2).
+- Config global: [08-admin-settings.md](./08-admin-settings.md).
+
+## SQL y RLS
+
+La función `public.is_admin()` devuelve true para `admin` y `superadmin` (migración `009-superadmin-and-registration-settings.sql`).
+
+Constraint en `profiles.role`: `user`, `admin`, `superadmin`.
 
 ## Seguridad
 
-- El formulario de **perfil** no incluye el campo `role`; la Server Action no lo actualiza.
-- Para módulos admin futuros, usa siempre `requireAdmin()` al inicio de páginas o Server Actions.
-- Si añades tablas sensibles, define políticas RLS que comprueben rol (por ejemplo vía función `security definer` o columna en `profiles`).
+- El formulario de **perfil** no actualiza `role`.
+- Server Actions admin usan `requireAdmin()` o `isAdminRole()`.
+- Registro público configurable: [10-superadmin-y-registro-publico.md](./10-superadmin-y-registro-publico.md).
 
 ## Extender roles
 
-1. Añade valores en `types/roles.ts` y `site.defaultRole` si aplica.
-2. Crea helpers `requireRole('editor')` siguiendo el patrón de `requireAdmin()`.
-3. Actualiza políticas RLS en Supabase según el nuevo modelo.
+1. Añade valores en `types/roles.ts` y actualiza el constraint SQL.
+2. Crea helpers `requireRole()` siguiendo `requireAdmin()`.
+3. Actualiza `is_admin()` y políticas RLS en Supabase.

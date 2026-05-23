@@ -226,7 +226,7 @@ Componentes: `components/ui/tabs.tsx`, `site-settings-editor.tsx`, `site-setting
 
 | Sección | Campos DB |
 |---------|-----------|
-| General | `app_name`*, `app_short_name`, `app_description`, `app_url` |
+| General | `app_name`*, `app_short_name`, `app_description`, `app_url`, `allow_public_registration` |
 | Negocio | `business_type`*, `business_name`, `business_category` |
 | Branding | `logo_text`, `logo_image_url`, `logo_size`, `slogan`, `accent_color` (HEX `#rrggbb`) |
 
@@ -252,6 +252,17 @@ En **Configuración persistida**, si el origen es `database`, usa **Restaurar co
 - Elimina la fila en `public.site_settings`.
 - Revalida `/`, `/dashboard`, `/items`, `/admin/settings`.
 - Tras el reset: origen `file`, branding/menú/dashboard según `lib/site-config.ts` + preset de archivo.
+- También restaura `allowPublicRegistration` al valor de `lib/site-config.ts` (default `true`).
+
+### Registro público (Fase 10A)
+
+Checkbox **Permitir registro público** en pestaña General.
+
+- Columna `allow_public_registration` (`009-superadmin-and-registration-settings.sql`).
+- `false` → `/registro` bloqueado (UI + Server Action).
+- `NULL` en DB → fallback a `site-config.ts`.
+
+Guía completa: [10-superadmin-y-registro-publico.md](./10-superadmin-y-registro-publico.md).
 
 Alternativa manual en SQL:
 

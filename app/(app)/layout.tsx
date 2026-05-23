@@ -2,10 +2,9 @@ import {
   AppPrivateLayout,
   AppPrivateLayoutFallback,
 } from "@/components/layout/app-private-layout";
+import { requireActiveProfile } from "@/lib/auth/get-current-profile";
 import { ROUTES } from "@/lib/routes";
-import { createClient } from "@/lib/supabase/server";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 function AppShellFallback() {
@@ -23,12 +22,7 @@ async function AuthenticatedAppShell({
 }: {
   children: React.ReactNode;
 }) {
-  const supabase = await createClient();
-  const { data, error } = await supabase.auth.getClaims();
-
-  if (error || !data?.claims) {
-    redirect(ROUTES.LOGIN);
-  }
+  await requireActiveProfile();
 
   return (
     <Suspense fallback={<AppShellFallback />}>

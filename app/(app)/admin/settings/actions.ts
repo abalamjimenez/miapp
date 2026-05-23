@@ -8,7 +8,7 @@ import {
 } from "@/lib/site-settings-form";
 import { getSiteSettings } from "@/lib/site-settings";
 import { createClient } from "@/lib/supabase/server";
-import { isAdmin } from "@/types/roles";
+import { isAdminRole } from "@/types/roles";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
@@ -40,7 +40,7 @@ async function requireAdminForSettings(): Promise<
     return { ok: false, error: "Debes iniciar sesión." };
   }
 
-  if (!isAdmin(profile.role)) {
+  if (!isAdminRole(profile.role)) {
     return { ok: false, error: "No tienes permiso para modificar la configuración." };
   }
 

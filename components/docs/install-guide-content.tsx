@@ -19,10 +19,17 @@ npm install`;
 
 const envExample = `NEXT_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
-NEXT_PUBLIC_APP_URL=http://localhost:3000`;
+NEXT_PUBLIC_APP_URL=http://localhost:3000
+
+# Solo servidor — crear usuarios en /admin/users (sin NEXT_PUBLIC_)
+SUPABASE_SERVICE_ROLE_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...`;
 
 const adminSql = `update public.profiles
 set role = 'admin'
+where id = 'USER_ID_AQUI';`;
+
+const superadminSql = `update public.profiles
+set role = 'superadmin'
 where id = 'USER_ID_AQUI';`;
 
 const sqlOrderList = SQL_MIGRATION_FILES.map((f) => `supabase/${f}`).join("\n");
@@ -118,7 +125,19 @@ export function InstallGuideContent() {
             La clave pública coincide con <strong>anon / publishable key</strong> en
             Supabase → Settings → API.
           </li>
+          <li>
+            <code className="text-foreground">SUPABASE_SERVICE_ROLE_KEY</code> es la{" "}
+            <strong>service_role</strong> (solo servidor). Necesaria para crear usuarios
+            desde <code className="text-foreground">/admin/users</code>. Nunca uses{" "}
+            <code className="text-foreground">NEXT_PUBLIC_</code> ni la importes en el
+            cliente.
+          </li>
         </ul>
+        <DocsCallout title="Secreto service_role" variant="warning">
+          La service_role omite RLS. Solo debe usarse en Server Actions (
+          <code className="text-foreground">lib/supabase/admin.ts</code>). No la subas a
+          Git ni la expongas en el navegador.
+        </DocsCallout>
       </DocsSection>
 
       <DocsSection
@@ -260,8 +279,33 @@ export function InstallGuideContent() {
           <li>Supabase → Authentication → Users, copia el UUID.</li>
           <li>Ejecuta en SQL Editor:</li>
         </ol>
-        <DocsCodeBlock code={adminSql} language="sql" title="SQL" />
+        <DocsCodeBlock code={adminSql} language="sql" title="SQL admin" />
         <p>Cierra sesión y vuelve a entrar para ver el menú de administración.</p>
+      </DocsSection>
+
+      <DocsSection
+        id="superadmin-registro"
+        title="Superadmin y registro público"
+        description="Fase 10A — primer operador y cierre de /registro."
+      >
+        <DocsCallout title="Superadmin recomendado" variant="tip">
+          Para el primer operador de la instancia, usa rol{" "}
+          <span className="font-mono">superadmin</span> (mismos permisos que admin
+          hoy).
+        </DocsCallout>
+        <DocsCodeBlock code={superadminSql} language="sql" title="SQL superadmin" />
+        <p>
+          Ejecuta también{" "}
+          <span className="font-mono">009-superadmin-and-registration-settings.sql</span>.
+        </p>
+        <p>
+          En <strong>/admin/settings → General</strong> puedes desactivar{" "}
+          <strong>Permitir registro público</strong>. Bloquea{" "}
+          <span className="font-mono">/registro</span> en UI y Server Action.
+        </p>
+        <p className="text-sm text-muted-foreground">
+          Detalle: docs/10-superadmin-y-registro-publico.md en el repositorio.
+        </p>
       </DocsSection>
 
       <DocsSection
@@ -319,7 +363,8 @@ export function InstallGuideContent() {
             <code className="text-foreground">NEXT_PUBLIC_SUPABASE_URL</code>,{" "}
             <code className="text-foreground">NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY</code> y{" "}
             <code className="text-foreground">NEXT_PUBLIC_APP_URL</code> con la URL de
-            producción.
+            producción y, si creas usuarios desde admin,{" "}
+            <code className="text-foreground">SUPABASE_SERVICE_ROLE_KEY</code>.
           </li>
           <li>Actualiza Redirect URLs en Supabase con el dominio de Vercel.</li>
           <li>Despliega y ejecuta <code className="text-foreground">npm run build</code> localmente si quieres validar antes.</li>

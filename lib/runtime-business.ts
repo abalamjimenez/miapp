@@ -47,6 +47,10 @@ export const getRuntimeBusinessState = cache(
           href: ROUTES.ADMIN,
         },
         {
+          label: routes.adminUsers.label,
+          href: ROUTES.ADMIN_USERS,
+        },
+        {
           label: routes.adminSettings.label,
           href: ROUTES.ADMIN_SETTINGS,
         },

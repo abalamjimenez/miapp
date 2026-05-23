@@ -83,6 +83,15 @@ export function SiteSettingsPreviewPanel({
       >
         <div className="space-y-3">
           <PreviewRow
+            label="allow_public_registration"
+            currentValue={
+              current.config.allowPublicRegistration ? "Sí" : "No"
+            }
+            previewValue={
+              preview.config.allowPublicRegistration ? "Sí" : "No"
+            }
+          />
+          <PreviewRow
             label="app_name"
             currentValue={current.config.appName}
             previewValue={preview.config.appName}

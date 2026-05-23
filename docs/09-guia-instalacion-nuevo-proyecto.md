@@ -57,6 +57,9 @@ Edita `.env.local`:
 NEXT_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 NEXT_PUBLIC_APP_URL=http://localhost:3000
+
+# Solo servidor (Fase 10C.1 — crear usuarios en /admin/users). Sin NEXT_PUBLIC_.
+SUPABASE_SERVICE_ROLE_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 ```
 
 | Entorno | `NEXT_PUBLIC_APP_URL` |
@@ -65,6 +68,8 @@ NEXT_PUBLIC_APP_URL=http://localhost:3000
 | Vercel | `https://tu-dominio.vercel.app` |
 
 La clave pública es la **anon / publishable key** en Supabase → Settings → API.
+
+La **service_role** es secreta: úsala solo en el servidor (`lib/supabase/admin.ts`). No la expongas al navegador ni la subas a repositorios públicos. Detalle: [11-modulo-usuarios.md](./11-modulo-usuarios.md#crear-usuarios--password-temporal-10c1).
 
 ---
 
@@ -93,6 +98,7 @@ Abre **`supabase/README.md`** y ejecuta en el **SQL Editor** de Supabase, **en e
 006-site-settings-logo-image-url.sql
 007-site-settings-logo-size.sql
 008-branding-storage-policies.sql
+009-superadmin-and-registration-settings.sql
 ```
 
 | # | Archivo | Depende de |
@@ -103,6 +109,7 @@ Abre **`supabase/README.md`** y ejecuta en el **SQL Editor** de Supabase, **en e
 | 4 | `004-site-settings.sql` | 001 |
 | 5–7 | `005`–`007` (columnas settings) | 004 |
 | 8 | `008-branding-storage-policies.sql` | 001 |
+| 9 | `009-superadmin-and-registration-settings.sql` | 001, 004 |
 
 **Instalación mínima (solo auth):** solo el `001`.
 
@@ -139,10 +146,18 @@ Abre [http://localhost:3000](http://localhost:3000).
 
 ---
 
-## 10. Asignar rol admin
+## 10. Asignar rol admin o superadmin
 
 1. Supabase → **Authentication → Users** → copia el **UUID**.
-2. SQL Editor:
+2. SQL Editor (primer operador recomendado: **superadmin**):
+
+```sql
+update public.profiles
+set role = 'superadmin'
+where id = 'USER_ID_AQUI';
+```
+
+O solo admin:
 
 ```sql
 update public.profiles
@@ -152,7 +167,7 @@ where id = 'USER_ID_AQUI';
 
 3. Cierra sesión y vuelve a entrar.
 
-Detalle: [05-roles.md](./05-roles.md).
+Detalle: [05-roles.md](./05-roles.md) · [10-superadmin-y-registro-publico.md](./10-superadmin-y-registro-publico.md).
 
 ---
 
@@ -174,7 +189,7 @@ Guía completa: [08-admin-settings.md](./08-admin-settings.md).
 
 Checklist antes de producción o entrega al cliente:
 
-- [ ] Login y registro
+- [ ] Login y registro (si `allow_public_registration` está activo)
 - [ ] Dashboard y sidebar (labels runtime)
 - [ ] CRUD `/items` según preset
 - [ ] `/perfil`
@@ -189,7 +204,7 @@ Checklist antes de producción o entrega al cliente:
 ## 13. Deploy en Vercel
 
 1. Importa el repositorio (proyecto **nuevo por cliente**).
-2. Variables de entorno: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_APP_URL` (URL de producción).
+2. Variables de entorno: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_APP_URL` (URL de producción) y, si usas creación de usuarios desde admin, `SUPABASE_SERVICE_ROLE_KEY` (solo servidor).
 3. Actualiza Redirect URLs en Supabase con el dominio de Vercel.
 4. Despliega.
 
@@ -258,3 +273,4 @@ Módulos que puedes añadir sobre la base:
 | Roles | [05-roles.md](./05-roles.md) |
 | Admin settings | [08-admin-settings.md](./08-admin-settings.md) |
 | Deploy | [03-deploy-vercel.md](./03-deploy-vercel.md) |
+| Superadmin / registro | [10-superadmin-y-registro-publico.md](./10-superadmin-y-registro-publico.md) |

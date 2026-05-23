@@ -21,6 +21,9 @@ export const siteConfig = {
 
   defaultRole: "user",
 
+  /** Si false, /registro queda bloqueado (override en site_settings). */
+  allowPublicRegistration: true,
+
   business: {
     type: "beauty_salon" satisfies BusinessType,
     name: "NailsByShecc",

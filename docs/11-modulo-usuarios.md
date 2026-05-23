@@ -1,0 +1,120 @@
+# Módulo de usuarios — `/admin/users` (Fases 10B.1–10C.1)
+
+Listado administrativo, **cambio de roles** (10B.2), **activar/desactivar** cuentas (10B.3) y **creación con password temporal** (10C.1).
+
+## Acceso
+
+| Rol | `/admin/users` | Crear usuario | Editar roles | Activar/desactivar |
+|-----|----------------|---------------|--------------|---------------------|
+| `user` | No | No | No | No |
+| `admin` | Sí (lectura) | No | No | No |
+| `superadmin` | Sí | Sí | Sí | Sí |
+
+- Listado: `requireAdmin()`
+- Edición: `canManageUsers()` → solo **superadmin**
+- Bloqueo de acceso: `profiles.is_active = false` → `requireActiveProfile()` cierra sesión
+
+## SQL
+
+| Migración | Contenido |
+|-----------|-----------|
+| `010-admin-users-list.sql` | Listado + RLS lectura |
+| `011-user-role-management.sql` | Cambio de rol |
+| `012-user-active-status.sql` | Columna `is_active`, `count_active_superadmins()`, `admin_update_user_active_status()`, listado actualizado |
+
+El listado, roles y estado activo **no** usan `service_role` (RPC + RLS). La **creación de usuarios** (10C.1) sí usa la Admin API **solo en servidor** (`lib/supabase/admin.ts`).
+
+## Crear usuarios — password temporal (10C.1)
+
+### Variable de entorno (solo servidor)
+
+```env
+SUPABASE_SERVICE_ROLE_KEY=...
+```
+
+- **Sin** prefijo `NEXT_PUBLIC_`
+- **Nunca** importar `lib/supabase/admin.ts` ni la clave en componentes cliente
+- En Vercel: añadir la variable solo en el proyecto del servidor (misma restricción que en local)
+
+Obtén la clave en Supabase → **Project Settings → API → service_role**.
+
+### Flujo
+
+1. Superadmin abre `/admin/users` → formulario **Crear usuario**
+2. Email, contraseña temporal (mín. 8 caracteres; botón **Generar** / **Copiar**)
+3. Rol inicial (`user` | `admin` | `superadmin`) y checkbox **Usuario activo**
+4. Server Action `createUserWithTemporaryPasswordAction()`:
+   - `requireSuperAdmin` (app)
+   - `auth.admin.createUser({ email_confirm: true, user_metadata: { created_by_admin: true } })`
+   - `upsert` en `public.profiles` (`role`, `is_active`)
+5. La contraseña **no** se guarda en la base de datos
+
+### Seguridad
+
+- Solo **superadmin** puede crear usuarios
+- Email duplicado → mensaje claro
+- Usuario inactivo: no puede mantener sesión (`requireActiveProfile`)
+
+### UX
+
+Aviso: compartir el password temporal y pedir al usuario que lo cambie después (cambio desde perfil / invitaciones: fases futuras).
+
+### Código
+
+| Archivo | Uso |
+|---------|-----|
+| `lib/supabase/admin.ts` | Cliente Admin (`server-only`) |
+| `lib/users/create-user-admin.ts` | Auth + profile |
+| `lib/users/create-user-validation.ts` | Validación FormData |
+| `components/users/create-user-form.tsx` | UI (solo si `canManageUsers`) |
+| `app/(app)/admin/users/actions.ts` | `createUserWithTemporaryPasswordAction` |
+
+## Reglas críticas — roles (10B.2)
+
+- Sin auto-degradación de rol
+- ≥ 1 superadmin (por rol, no solo activos)
+
+## Reglas críticas — estado activo (10B.3)
+
+### A) Sin auto-desactivación
+
+Un superadmin **no puede desactivar su propia cuenta**.
+
+### B) Al menos un superadmin activo
+
+No se puede desactivar al **último** superadmin que sigue activo.
+
+Mensaje: *«Debe existir al menos un superadmin activo.»*
+
+### C) Cuenta desactivada
+
+Si `is_active = false`:
+
+- `requireActiveProfile()` en el layout `(app)` hace **signOut** y redirige a `/login?error=account_deactivated`
+- Mensaje: *«Tu cuenta está desactivada. Contacta a un administrador.»*
+
+## UI
+
+| Componente | Uso |
+|------------|-----|
+| `create-user-form.tsx` | Alta con password temporal (superadmin) |
+| `user-role-actions.tsx` | Rol (superadmin) |
+| `user-active-actions.tsx` | Activar / Desactivar + confirmación |
+| `user-account-status-badge.tsx` | Badge Activo / Desactivado |
+
+## Limitaciones
+
+Sin eliminar usuarios, invitaciones por email, reset password automático ni auditoría (fases futuras).
+
+### TODO (fases futuras)
+
+- Usuario cambia password desde perfil
+- Admin fuerza cambio de password
+- Invitaciones por email y plantillas
+
+## Roadmap
+
+| Fase | Contenido |
+|------|-----------|
+| **10C.1** | Crear usuarios + password temporal (hecho) |
+| **10C+** | Invitaciones, reset, auditoría |

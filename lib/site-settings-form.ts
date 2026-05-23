@@ -16,7 +16,18 @@ export type SiteSettingsFormPayload = {
   accent_color: string | null;
   logo_image_url: string | null;
   logo_size: string | null;
+  allow_public_registration: boolean;
 };
+
+function parseBooleanFormValue(
+  value: FormDataEntryValue | null,
+): boolean {
+  if (value === null) {
+    return false;
+  }
+  const raw = typeof value === "string" ? value.trim().toLowerCase() : "";
+  return raw === "1" || raw === "true" || raw === "on" || raw === "yes";
+}
 
 function parseOptionalString(value: FormDataEntryValue | null): string | null {
   if (value === null) {
@@ -112,6 +123,9 @@ export function parseSiteSettingsForm(
   }
 
   const logoSize = resolveLogoSize(parseOptionalString(formData.get("logo_size")));
+  const allowPublicRegistration = parseBooleanFormValue(
+    formData.get("allow_public_registration"),
+  );
 
   return {
     ok: true,
@@ -128,6 +142,7 @@ export function parseSiteSettingsForm(
       accent_color: accentRaw ? normalizeHexColor(accentRaw) : null,
       logo_image_url: logoImageUrl.value,
       logo_size: logoSize,
+      allow_public_registration: allowPublicRegistration,
     },
   };
 }
@@ -148,5 +163,6 @@ export function formPayloadToRow(
     accent_color: data.accent_color,
     logo_image_url: data.logo_image_url,
     logo_size: data.logo_size,
+    allow_public_registration: data.allow_public_registration,
   };
 }

@@ -16,6 +16,7 @@ export type SiteSettings = {
   accent_color: string | null;
   logo_image_url: string | null;
   logo_size: string | null;
+  allow_public_registration: boolean | null;
   created_at: string;
   updated_at: string;
 };
@@ -34,6 +35,7 @@ export type SiteSettingsInsert = {
   accent_color?: string | null;
   logo_image_url?: string | null;
   logo_size?: string | null;
+  allow_public_registration?: boolean | null;
 };
 
 export type SiteSettingsUpdate = SiteSettingsInsert;
@@ -48,6 +50,7 @@ export type ResolvedSiteConfig = {
   appUrl: string;
   dashboardTitle: string;
   defaultRole: UserRole;
+  allowPublicRegistration: boolean;
   business: {
     type: string;
     name: string;

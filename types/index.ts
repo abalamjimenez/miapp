@@ -10,8 +10,16 @@ export type {
   ItemsModuleConfig,
   ItemsModulePresetInput,
 } from "./business";
-export { ROLES, isAdmin, normalizeRole } from "./roles";
+export {
+  ROLES,
+  formatRoleLabel,
+  isAdmin,
+  isAdminRole,
+  isSuperAdminRole,
+  normalizeRole,
+} from "./roles";
 export type { UserRole } from "./roles";
+export type { AdminUserListItem, AdminUsersListResult } from "./admin-user";
 export { ITEM_STATUSES } from "./item";
 export type { Item, ItemInsert, ItemStatus, ItemUpdate } from "./item";
 export type {

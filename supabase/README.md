@@ -16,6 +16,10 @@ Cada archivo es **idempotente** (`if not exists`, etc.): en proyectos existentes
 | 6 | `006-site-settings-logo-image-url.sql` | 004 | Columna `logo_image_url` |
 | 7 | `007-site-settings-logo-size.sql` | 004 | Columna `logo_size` |
 | 8 | `008-branding-storage-policies.sql` | 001 | Bucket Storage `branding` y políticas RLS |
+| 9 | `009-superadmin-and-registration-settings.sql` | 001, 004 | Rol `superadmin`, `is_admin()` ampliado, `allow_public_registration` |
+| 10 | `010-admin-users-list.sql` | 001, 009 | RLS lectura perfiles admin + RPC `admin_list_users` |
+| 11 | `011-user-role-management.sql` | 001, 010 | Cambio de rol solo superadmin (`admin_update_user_role`) |
+| 12 | `012-user-active-status.sql` | 001, 011 | `is_active`, activar/desactivar (`admin_update_user_active_status`) |
 
 ## Instalación mínima
 
@@ -25,7 +29,7 @@ Solo quieres auth + perfil:
 
 ## Instalación recomendada (plantilla completa)
 
-Ejecuta del **001** al **008** en una sola sesión o por pasos, sin saltar números en instalaciones nuevas.
+Ejecuta del **001** al **012** en una sola sesión o por pasos, sin saltar números en instalaciones nuevas.
 
 ## Proyectos ya en producción
 

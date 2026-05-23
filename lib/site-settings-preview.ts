@@ -20,6 +20,7 @@ export type SiteSettingsDraft = {
   accent_color: string;
   logo_image_url: string;
   logo_size: string;
+  allow_public_registration: boolean;
 };
 
 export type SiteSettingsPreviewState = {
@@ -47,6 +48,7 @@ export function draftFromResolvedConfig(
     accent_color: config.branding.accentColor,
     logo_image_url: config.branding.logoImageUrl ?? "",
     logo_size: config.branding.logoSize,
+    allow_public_registration: config.allowPublicRegistration,
   };
 }
 
@@ -72,6 +74,7 @@ export function buildPreviewConfigFromDraft(
     appUrl: draft.app_url.trim() || siteConfig.appUrl,
     dashboardTitle: siteConfig.dashboardTitle,
     defaultRole: siteConfig.defaultRole,
+    allowPublicRegistration: draft.allow_public_registration,
     business: {
       type: draft.business_type.trim() || siteConfig.business.type,
       name: draft.business_name.trim() || siteConfig.business.name,
