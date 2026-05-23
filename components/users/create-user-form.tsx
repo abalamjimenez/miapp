@@ -218,8 +218,9 @@ function CreateUserFormInner({ onReset }: { onReset: () => void }) {
           </AccentButton>
 
           <p className="text-xs text-muted-foreground border-t border-dashed pt-3">
-            TODO (fase futura): cambio de password desde perfil, reset forzado por
-            admin e invitaciones por email.
+            El usuario puede cambiar la contraseña en{" "}
+            <span className="font-medium text-foreground">/perfil</span> (Seguridad).
+            TODO (fase futura): reset forzado por admin e invitaciones por email.
           </p>
         </form>
       ) : null}

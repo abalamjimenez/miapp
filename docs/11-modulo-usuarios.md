@@ -57,7 +57,7 @@ Obtén la clave en Supabase → **Project Settings → API → service_role**.
 
 ### UX
 
-Aviso: compartir el password temporal y pedir al usuario que lo cambie después (cambio desde perfil / invitaciones: fases futuras).
+Aviso: compartir el password temporal y pedir al usuario que la cambie en **`/perfil` → Seguridad** (Fase 10C.2).
 
 ### Código
 
@@ -106,15 +106,32 @@ Si `is_active = false`:
 
 Sin eliminar usuarios, invitaciones por email, reset password automático ni auditoría (fases futuras).
 
+## Cambio de contraseña desde perfil (10C.2)
+
+Cualquier usuario **autenticado y activo** puede cambiar su propia contraseña en **`/perfil`** (sección **Seguridad**).
+
+| Aspecto | Detalle |
+|---------|---------|
+| API | `supabase.auth.updateUser({ password })` con sesión del usuario |
+| `service_role` | **No** se usa |
+| Persistencia | La contraseña **no** se guarda en `public.profiles` |
+| Validación | Mín. 8 caracteres, al menos una letra y un número; confirmación obligatoria |
+
+Archivos: `app/(app)/perfil/actions.ts` (`updatePasswordAction`), `components/profile/change-password-form.tsx`, `lib/auth/validate-password.ts`.
+
+Flujo recomendado tras 10C.1: superadmin crea usuario con password temporal → usuario inicia sesión → cambia contraseña en `/perfil`.
+
 ### TODO (fases futuras)
 
-- Usuario cambia password desde perfil
+- Reset password por email
 - Admin fuerza cambio de password
 - Invitaciones por email y plantillas
+- Auditoría de cambios
 
 ## Roadmap
 
 | Fase | Contenido |
 |------|-----------|
 | **10C.1** | Crear usuarios + password temporal (hecho) |
-| **10C+** | Invitaciones, reset, auditoría |
+| **10C.2** | Cambio de contraseña en `/perfil` (hecho) |
+| **10C+** | Invitaciones, reset por email, auditoría |

@@ -1,6 +1,7 @@
 "use client";
 
 import { updateProfile, type UpdateProfileState } from "@/app/(app)/perfil/actions";
+import { ChangePasswordForm } from "@/components/profile/change-password-form";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -120,6 +121,8 @@ export function ProfileForm({
           </form>
         </CardContent>
       </Card>
+
+      <ChangePasswordForm />
     </div>
   );
 }

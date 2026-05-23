@@ -12,8 +12,9 @@ Incluye autenticación, área privada, perfil editable y despliegue en Vercel.
 - Rutas privadas: `/dashboard`, `/perfil`, `/items`, `/admin`, `/admin/users`, `/admin/settings` (admin y superadmin)
 - Rol **superadmin** y registro público configurable (`allow_public_registration`) — Fase 10A
 - Módulo **`/admin/users`** (listado, roles, activar/desactivar y **crear usuarios con password temporal**) — Fases 10B.1–10C.1
+- **`/perfil` → Seguridad**: cambio de contraseña propia (`auth.updateUser`, sin `service_role`) — Fase 10C.2
 - Tabla `public.profiles` con RLS y triggers
-- Server Action para actualizar perfil
+- Server Actions para actualizar perfil y contraseña
 - Configuración híbrida: archivos + `public.site_settings`; branding, metadata, menú, `/items` y `/dashboard` en runtime (6C)
 - Admins editan por pestañas (7D), previsualizan (7B), confirman cambios importantes (7C), configuran color de acento (8A) o restauran config en `/admin/settings`
 - Color de acento runtime en dashboard, CRUD, sidebar y auth (`AccentButton`, CSS `--site-accent-color`) — Fase 8B

@@ -98,7 +98,18 @@ Reglas: no auto-degradación; siempre al menos un superadmin; `canManageUsers()`
 
 **10B.3:** `profiles.is_active` — superadmin activa/desactiva; cuentas inactivas pierden acceso (sign out + mensaje en login). Siempre ≥ 1 superadmin **activo**.
 
-Altas e invitaciones: fase **10C**.
+Altas desde admin: **10C.1**. Cambio de contraseña por el usuario: **10C.2** (ver abajo).
+
+## Contraseña temporal y `/perfil` (10C.2)
+
+Si un **superadmin** crea un usuario con contraseña temporal (Admin API + `SUPABASE_SERVICE_ROLE_KEY` solo en servidor):
+
+1. Comparte email y contraseña temporal con el usuario.
+2. El usuario inicia sesión (si `is_active = true`).
+3. En **`/perfil` → Seguridad** cambia su contraseña con `updatePasswordAction()` → `supabase.auth.updateUser({ password })`.
+4. La contraseña **no** se guarda en `public.profiles`; solo en Supabase Auth.
+
+Usuarios inactivos no acceden al área privada (`requireActiveProfile()`).
 
 ## Limitaciones actuales (10A)
 
