@@ -14,6 +14,7 @@ Incluye autenticación, área privada, perfil editable y despliegue en Vercel.
 - Módulo **`/admin/users`** (listado, roles, activar/desactivar y **crear usuarios con password temporal**) — Fases 10B.1–10C.1
 - **`/perfil` → Seguridad**: cambio de contraseña propia (`auth.updateUser`, sin `service_role`) — Fase 10C.2
 - **Cambio obligatorio** tras alta con password temporal (`must_change_password`, bloqueo de rutas hasta `/perfil`) — Fase 10C.3
+- **Reset de contraseña** por superadmin desde `/admin/users` (Admin API + `must_change_password`) — Fase 10D
 - Tabla `public.profiles` con RLS y triggers
 - Server Actions para actualizar perfil y contraseña
 - Configuración híbrida: archivos + `public.site_settings`; branding, metadata, menú, `/items` y `/dashboard` en runtime (6C)

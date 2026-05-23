@@ -57,3 +57,43 @@ export function parsePasswordChangeForm(
   const confirmPassword = String(formData.get("confirm_password") ?? "");
   return validatePasswordPair(password, confirmPassword);
 }
+
+/** Contraseña temporal única (alta admin, reset superadmin). */
+export function validateTemporaryPassword(
+  password: string,
+): PasswordValidationResult {
+  if (!password) {
+    return { ok: false, error: "La contraseña temporal es obligatoria." };
+  }
+
+  if (password.length < PASSWORD_MIN_LENGTH) {
+    return {
+      ok: false,
+      error: `La contraseña debe tener al menos ${PASSWORD_MIN_LENGTH} caracteres.`,
+    };
+  }
+
+  if (!HAS_LETTER.test(password)) {
+    return {
+      ok: false,
+      error: "La contraseña debe incluir al menos una letra.",
+    };
+  }
+
+  if (!HAS_NUMBER.test(password)) {
+    return {
+      ok: false,
+      error: "La contraseña debe incluir al menos un número.",
+    };
+  }
+
+  return { ok: true, password };
+}
+
+export function parseTemporaryPasswordFromForm(
+  formData: FormData,
+  fieldName = "new_temporary_password",
+): PasswordValidationResult {
+  const password = String(formData.get(fieldName) ?? "");
+  return validateTemporaryPassword(password);
+}

@@ -2,8 +2,14 @@
 
 import { getCurrentProfile } from "@/lib/auth/get-current-profile";
 import { canManageUsers } from "@/lib/auth/permissions";
+import { parseTemporaryPasswordFromForm } from "@/lib/auth/validate-password";
 import { createUserWithAdminApi } from "@/lib/users/create-user-admin";
 import { validateCreateUserForm } from "@/lib/users/create-user-validation";
+import {
+  isSelfPasswordResetTarget,
+  RESET_OWN_PASSWORD_MESSAGE,
+} from "@/lib/users/reset-password-rules";
+import { resetUserPasswordWithAdminApi } from "@/lib/users/reset-user-password-admin";
 import { isSuperAdminRole } from "@/types/roles";
 import { ROUTES } from "@/lib/routes";
 import { countActiveSuperAdmins } from "@/lib/users/count-active-superadmins";
@@ -222,5 +228,75 @@ export async function createUserWithTemporaryPasswordAction(
     const message =
       error instanceof Error ? error.message : "No se pudo crear el usuario.";
     return { error: message };
+  }
+}
+
+export type ResetUserPasswordState = {
+  success?: boolean;
+  error?: string;
+  userId?: string;
+};
+
+export async function resetUserPasswordAction(
+  _prevState: ResetUserPasswordState,
+  formData: FormData,
+): Promise<ResetUserPasswordState> {
+  const actor = await getCurrentProfile();
+
+  if (!actor) {
+    return { error: "Debes iniciar sesión." };
+  }
+
+  if (!isSuperAdminRole(actor.role)) {
+    return { error: "Solo un superadmin puede asignar contraseñas temporales." };
+  }
+
+  const targetUserId = String(formData.get("user_id") ?? "").trim();
+
+  if (!targetUserId) {
+    return { error: "Usuario no válido." };
+  }
+
+  if (isSelfPasswordResetTarget(actor.id, targetUserId)) {
+    return {
+      error: RESET_OWN_PASSWORD_MESSAGE,
+      userId: targetUserId,
+    };
+  }
+
+  const { users } = await listAdminUsers();
+  const target = users.find((u) => u.id === targetUserId);
+
+  if (!target) {
+    return { error: "Usuario no encontrado." };
+  }
+
+  const parsed = parseTemporaryPasswordFromForm(formData);
+  if (!parsed.ok) {
+    return { error: parsed.error, userId: targetUserId };
+  }
+
+  try {
+    const result = await resetUserPasswordWithAdminApi(
+      targetUserId,
+      parsed.password,
+    );
+
+    if (!result.ok) {
+      return { error: result.error, userId: targetUserId };
+    }
+
+    revalidatePath(ROUTES.ADMIN_USERS);
+
+    return {
+      success: true,
+      userId: targetUserId,
+    };
+  } catch (error) {
+    const message =
+      error instanceof Error
+        ? error.message
+        : "No se pudo asignar la contraseña temporal.";
+    return { error: message, userId: targetUserId };
   }
 }

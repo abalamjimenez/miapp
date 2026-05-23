@@ -112,6 +112,16 @@ Si un **superadmin** crea un usuario con contraseña temporal (Admin API + `SUPA
 
 Usuarios inactivos no acceden al área privada (`requireActiveProfile()`); el bloqueo por inactivo tiene prioridad sobre el cambio de contraseña.
 
+### Reset de contraseña (10D)
+
+Un **superadmin** puede asignar otra contraseña temporal desde **`/admin/users`** (columna Contraseña → *Asignar contraseña temporal*):
+
+- Reemplaza la contraseña en Supabase Auth (Admin API).
+- Marca `must_change_password = true`.
+- El usuario debe cambiarla en `/perfil` al iniciar sesión.
+- **No** hay envío de correo automático; comparte la contraseña por un canal seguro.
+- No puedes resetear **tu propia** contraseña desde admin (usa `/perfil` → Seguridad).
+
 ## Limitaciones actuales (10A)
 
 **No incluido todavía en gestión editable:**

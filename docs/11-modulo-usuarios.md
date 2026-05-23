@@ -104,10 +104,12 @@ Si `is_active = false`:
 | `user-account-status-badge.tsx` | Badge Activo / Desactivado |
 | `user-password-status-badge.tsx` | Contraseña temporal / actualizada |
 | `must-change-password-banner.tsx` | Aviso obligatorio en `/perfil` |
+| `user-password-reset-actions.tsx` | Asignar contraseña temporal (superadmin) |
+| `temporary-password-field.tsx` | Campo generar/copiar (crear y reset) |
 
 ## Limitaciones
 
-Sin eliminar usuarios, invitaciones por email, reset password automático ni auditoría (fases futuras).
+Sin eliminar usuarios, invitaciones por email, reset por email automático ni auditoría (fases futuras).
 
 ## Cambio de contraseña desde perfil (10C.2)
 
@@ -150,11 +152,25 @@ Si `must_change_password = true` (y cuenta activa):
 
 La contraseña **no** se guarda en DB; solo el flag booleano.
 
+## Reset de contraseña por superadmin (10D)
+
+Desde `/admin/users`, un **superadmin** puede asignar una **nueva contraseña temporal** a otro usuario.
+
+| Paso | Detalle |
+|------|---------|
+| Auth | `auth.admin.updateUserById` (Admin API, solo servidor) |
+| Perfil | `must_change_password = true` |
+| Acceso | El usuario debe cambiarla en `/perfil` antes de usar la app |
+| Propia cuenta | **No** se puede resetear desde admin; usar `/perfil` → Seguridad |
+
+No se guarda la contraseña en DB ni se envía correo automático (fase futura).
+
+Archivos: `resetUserPasswordAction`, `lib/users/reset-user-password-admin.ts`, `components/users/user-password-reset-actions.tsx`, `components/users/temporary-password-field.tsx`.
+
 ### TODO (fases futuras)
 
-- Reset password por email
-- Admin fuerza cambio de password
-- Invitaciones por email y plantillas
+- Reset password por email / invitaciones
+- Auditoría de cambios
 - Auditoría de cambios
 
 ## Roadmap
@@ -164,4 +180,5 @@ La contraseña **no** se guarda en DB; solo el flag booleano.
 | **10C.1** | Crear usuarios + password temporal (hecho) |
 | **10C.2** | Cambio de contraseña en `/perfil` (hecho) |
 | **10C.3** | Obligatorio cambiar temporal antes de usar la app (hecho) |
-| **10C+** | Invitaciones, reset por email, auditoría |
+| **10D** | Reset contraseña temporal por superadmin (hecho) |
+| **10E+** | Invitaciones, reset por email, auditoría |

@@ -1,6 +1,7 @@
 "use client";
 
 import { UserActiveActions } from "@/components/users/user-active-actions";
+import { UserPasswordResetActions } from "@/components/users/user-password-reset-actions";
 import { UserPasswordStatusBadge } from "@/components/users/user-password-status-badge";
 import { UserRoleActions } from "@/components/users/user-role-actions";
 import {
@@ -137,9 +138,16 @@ export function UsersTable({
                   />
                 </td>
                 <td className="p-3 align-top">
-                  <UserPasswordStatusBadge
-                    mustChangePassword={user.mustChangePassword}
-                  />
+                  <div className="space-y-2 min-w-[200px]">
+                    <UserPasswordStatusBadge
+                      mustChangePassword={user.mustChangePassword}
+                    />
+                    <UserPasswordResetActions
+                      user={user}
+                      actorId={actorId}
+                      canManageUsers={canManageUsers}
+                    />
+                  </div>
                 </td>
               </tr>
             ))}
@@ -191,9 +199,14 @@ export function UsersTable({
               </div>
               <div className="col-span-2">
                 <dt className="text-muted-foreground mb-1">Contraseña</dt>
-                <dd>
+                <dd className="space-y-2">
                   <UserPasswordStatusBadge
                     mustChangePassword={user.mustChangePassword}
+                  />
+                  <UserPasswordResetActions
+                    user={user}
+                    actorId={actorId}
+                    canManageUsers={canManageUsers}
                   />
                 </dd>
               </div>

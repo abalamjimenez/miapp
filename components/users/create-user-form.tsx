@@ -10,13 +10,13 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { TemporaryPasswordField } from "@/components/users/temporary-password-field";
 import {
   ASSIGNABLE_ROLES,
   type AssignableRole,
 } from "@/lib/users/role-rules";
 import { generateTemporaryPassword } from "@/lib/users/generate-temporary-password";
 import { formatRoleLabel } from "@/types/roles";
-import { Check, Copy } from "lucide-react";
 import { useActionState, useState } from "react";
 
 const initialState: CreateUserWithTemporaryPasswordState = {};
@@ -39,23 +39,7 @@ function CreateUserFormInner({ onReset }: { onReset: () => void }) {
   const [password, setPassword] = useState(() => generateTemporaryPassword());
   const [role, setRole] = useState<AssignableRole>("user");
   const [isActive, setIsActive] = useState(true);
-  const [copied, setCopied] = useState(false);
   const [expanded, setExpanded] = useState(true);
-
-  function handleGeneratePassword() {
-    setPassword(generateTemporaryPassword());
-    setCopied(false);
-  }
-
-  async function handleCopyPassword() {
-    try {
-      await navigator.clipboard.writeText(password);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
-    } catch {
-      setCopied(false);
-    }
-  }
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     if (role === "superadmin") {
@@ -118,53 +102,13 @@ function CreateUserFormInner({ onReset }: { onReset: () => void }) {
             />
           </div>
 
-          <div className="grid gap-2">
-            <Label htmlFor="create-user-password">Contraseña temporal</Label>
-            <div className="flex flex-wrap gap-2">
-              <Input
-                id="create-user-password"
-                name="password"
-                type="text"
-                required
-                minLength={8}
-                autoComplete="new-password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="font-mono flex-1 min-w-[200px]"
-              />
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={handleGeneratePassword}
-              >
-                Generar
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="gap-1.5"
-                onClick={handleCopyPassword}
-              >
-                {copied ? (
-                  <>
-                    <Check className="h-3.5 w-3.5" />
-                    Copiado
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-3.5 w-3.5" />
-                    Copiar
-                  </>
-                )}
-              </Button>
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Comparte este password temporal con el usuario y pídele cambiarlo
-              después. Mínimo 8 caracteres.
-            </p>
-          </div>
+          <TemporaryPasswordField
+            id="create-user-password"
+            name="password"
+            value={password}
+            onChange={setPassword}
+            helpText="Comparte este password temporal con el usuario y pídele cambiarlo después. Mínimo 8 caracteres."
+          />
 
           <div className="grid gap-2 sm:grid-cols-2">
             <div className="grid gap-2">
