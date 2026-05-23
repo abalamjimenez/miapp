@@ -41,6 +41,7 @@ export async function createUserWithAdminApi(
       id: userId,
       role: input.role,
       is_active: input.isActive,
+      must_change_password: true,
     },
     { onConflict: "id" },
   );

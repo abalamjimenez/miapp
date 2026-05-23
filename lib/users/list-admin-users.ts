@@ -14,6 +14,7 @@ type AdminListUsersRow = {
   auth_created_at: string | null;
   provider: string | null;
   is_active: boolean;
+  must_change_password: boolean;
 };
 
 function mapRow(row: AdminListUsersRow): AdminUserListItem {
@@ -27,6 +28,7 @@ function mapRow(row: AdminListUsersRow): AdminUserListItem {
     authCreatedAt: row.auth_created_at,
     provider: row.provider?.trim() || "email",
     isActive: row.is_active !== false,
+    mustChangePassword: row.must_change_password === true,
   };
 }
 

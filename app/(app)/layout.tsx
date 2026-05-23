@@ -2,8 +2,12 @@ import {
   AppPrivateLayout,
   AppPrivateLayoutFallback,
 } from "@/components/layout/app-private-layout";
-import { requireActiveProfile } from "@/lib/auth/get-current-profile";
+import {
+  requireActiveProfile,
+  requireFullAppAccessForPath,
+} from "@/lib/auth/get-current-profile";
 import { ROUTES } from "@/lib/routes";
+import { headers } from "next/headers";
 import Link from "next/link";
 import { Suspense } from "react";
 
@@ -22,7 +26,14 @@ async function AuthenticatedAppShell({
 }: {
   children: React.ReactNode;
 }) {
-  await requireActiveProfile();
+  const headersList = await headers();
+  const pathname = headersList.get("x-pathname") ?? "";
+
+  if (pathname) {
+    await requireFullAppAccessForPath(pathname);
+  } else {
+    await requireActiveProfile();
+  }
 
   return (
     <Suspense fallback={<AppShellFallback />}>

@@ -99,6 +99,10 @@ Abre **`supabase/README.md`** y ejecuta en el **SQL Editor** de Supabase, **en e
 007-site-settings-logo-size.sql
 008-branding-storage-policies.sql
 009-superadmin-and-registration-settings.sql
+010-admin-users-list.sql
+011-user-role-management.sql
+012-user-active-status.sql
+013-force-temporary-password-change.sql
 ```
 
 | # | Archivo | Depende de |
@@ -110,8 +114,10 @@ Abre **`supabase/README.md`** y ejecuta en el **SQL Editor** de Supabase, **en e
 | 5–7 | `005`–`007` (columnas settings) | 004 |
 | 8 | `008-branding-storage-policies.sql` | 001 |
 | 9 | `009-superadmin-and-registration-settings.sql` | 001, 004 |
+| 10–12 | `010`–`012` (módulo `/admin/users`) | 001, 009 |
+| 13 | `013-force-temporary-password-change.sql` | 012 |
 
-**Instalación mínima (solo auth):** solo el `001`.
+**Instalación mínima (solo auth):** solo el `001` (incluye `must_change_password` en instalaciones nuevas).
 
 **Proyectos existentes:** ejecuta solo los scripts que aún no aplicaste (son idempotentes).
 

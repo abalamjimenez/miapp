@@ -11,6 +11,7 @@ export type AdminUserListItem = {
   authCreatedAt: string | null;
   provider: string;
   isActive: boolean;
+  mustChangePassword: boolean;
 };
 
 export type AdminUsersListResult = {

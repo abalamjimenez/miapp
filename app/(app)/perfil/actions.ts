@@ -27,11 +27,20 @@ export async function updateProfile(
   _prevState: UpdateProfileState,
   formData: FormData,
 ): Promise<UpdateProfileState> {
-  const userId = await getAuthenticatedUserId();
+  const current = await getCurrentProfile();
 
-  if (!userId) {
+  if (!current) {
     return { error: "Debes iniciar sesión para actualizar tu perfil." };
   }
+
+  if (current.must_change_password) {
+    return {
+      error:
+        "Debes cambiar tu contraseña temporal antes de editar tu información personal.",
+    };
+  }
+
+  const userId = current.id;
 
   const fullNameRaw = formData.get("full_name");
   const phoneRaw = formData.get("phone");
@@ -97,7 +106,21 @@ export async function updatePasswordAction(
     return { error: mapPasswordUpdateError(error.message) };
   }
 
+  const { error: profileError } = await supabase
+    .from("profiles")
+    .update({ must_change_password: false })
+    .eq("id", profile.id);
+
+  if (profileError) {
+    return {
+      error:
+        "La contraseña se actualizó en Auth, pero no se pudo actualizar el perfil. Contacta a un administrador.",
+    };
+  }
+
   revalidatePath(ROUTES.PROFILE);
+  revalidatePath(ROUTES.DASHBOARD);
+  revalidatePath(ROUTES.ADMIN);
 
   return { success: true };
 }

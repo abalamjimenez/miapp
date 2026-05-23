@@ -1,3 +1,10 @@
+import {
+  buildMustChangePasswordRedirectUrl,
+  isProfilePath,
+  isProtectedAppPath,
+} from "@/lib/auth/must-change-password";
+import { fetchProfileAccessFlags } from "@/lib/auth/profile-access-flags";
+import { ROUTES } from "@/lib/routes";
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { hasEnvVars } from "../utils";
@@ -22,8 +29,6 @@ const AUTH_ENTRY_PATHS = new Set([
   "/auth/sign-up",
 ]);
 
-const PRIVATE_PATHS = new Set(["/dashboard", "/perfil", "/protected"]);
-
 function isPublicPath(pathname: string): boolean {
   return PUBLIC_PATHS.has(pathname) || pathname.startsWith("/docs");
 }
@@ -32,8 +37,12 @@ function isAuthEntryPath(pathname: string): boolean {
   return AUTH_ENTRY_PATHS.has(pathname);
 }
 
-function isPrivatePath(pathname: string): boolean {
-  return PRIVATE_PATHS.has(pathname);
+function attachPathnameHeader(
+  response: NextResponse,
+  pathname: string,
+): NextResponse {
+  response.headers.set("x-pathname", pathname);
+  return response;
 }
 
 export async function updateSession(request: NextRequest) {
@@ -82,23 +91,40 @@ export async function updateSession(request: NextRequest) {
   // with the Supabase client, your users may be randomly logged out.
   const { data } = await supabase.auth.getClaims();
   const user = data?.claims;
+  const userId = typeof user?.sub === "string" ? user.sub : null;
 
-  if (user && isAuthEntryPath(pathname)) {
+  if (userId && isAuthEntryPath(pathname)) {
+    const flags = await fetchProfileAccessFlags(supabase, userId);
     const url = request.nextUrl.clone();
-    url.pathname = "/dashboard";
+    if (flags?.must_change_password) {
+      url.pathname = ROUTES.PROFILE;
+      url.search = `?reason=must_change_password`;
+    } else {
+      url.pathname = ROUTES.DASHBOARD;
+    }
     return NextResponse.redirect(url);
   }
 
   if (!user) {
-    if (isPrivatePath(pathname)) {
+    if (isProtectedAppPath(pathname)) {
       const url = request.nextUrl.clone();
-      url.pathname = "/login";
+      url.pathname = ROUTES.LOGIN;
       return NextResponse.redirect(url);
     }
 
     if (!isPublicPath(pathname)) {
       const url = request.nextUrl.clone();
-      url.pathname = "/login";
+      url.pathname = ROUTES.LOGIN;
+      return NextResponse.redirect(url);
+    }
+  }
+
+  if (userId && isProtectedAppPath(pathname) && !isProfilePath(pathname)) {
+    const flags = await fetchProfileAccessFlags(supabase, userId);
+    if (flags?.must_change_password) {
+      const url = request.nextUrl.clone();
+      url.pathname = ROUTES.PROFILE;
+      url.search = `?reason=must_change_password`;
       return NextResponse.redirect(url);
     }
   }
@@ -116,5 +142,5 @@ export async function updateSession(request: NextRequest) {
   // If this is not done, you may be causing the browser and server to go out
   // of sync and terminate the user's session prematurely!
 
-  return supabaseResponse;
+  return attachPathnameHeader(supabaseResponse, pathname);
 }

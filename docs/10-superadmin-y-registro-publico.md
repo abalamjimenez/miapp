@@ -106,10 +106,11 @@ Si un **superadmin** crea un usuario con contraseña temporal (Admin API + `SUPA
 
 1. Comparte email y contraseña temporal con el usuario.
 2. El usuario inicia sesión (si `is_active = true`).
-3. En **`/perfil` → Seguridad** cambia su contraseña con `updatePasswordAction()` → `supabase.auth.updateUser({ password })`.
-4. La contraseña **no** se guarda en `public.profiles`; solo en Supabase Auth.
+3. Tras iniciar sesión, el sistema **solo permite `/perfil`** hasta cambiar la contraseña (`must_change_password = true`, Fase 10C.3).
+4. En **`/perfil` → Seguridad** cambia su contraseña con `updatePasswordAction()` → `supabase.auth.updateUser({ password })` y `must_change_password = false`.
+5. La contraseña **no** se guarda en `public.profiles`; solo el flag `must_change_password` y Auth.
 
-Usuarios inactivos no acceden al área privada (`requireActiveProfile()`).
+Usuarios inactivos no acceden al área privada (`requireActiveProfile()`); el bloqueo por inactivo tiene prioridad sobre el cambio de contraseña.
 
 ## Limitaciones actuales (10A)
 

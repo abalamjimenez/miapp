@@ -1,6 +1,7 @@
 "use client";
 
 import { UserActiveActions } from "@/components/users/user-active-actions";
+import { UserPasswordStatusBadge } from "@/components/users/user-password-status-badge";
 import { UserRoleActions } from "@/components/users/user-role-actions";
 import {
   formatShortUserId,
@@ -84,6 +85,7 @@ export function UsersTable({
               <th className="p-3 font-medium">Registro</th>
               <th className="p-3 font-medium">ID</th>
               <th className="p-3 font-medium">Estado</th>
+              <th className="p-3 font-medium">Contraseña</th>
             </tr>
           </thead>
           <tbody>
@@ -134,6 +136,11 @@ export function UsersTable({
                     canManageUsers={canManageUsers}
                   />
                 </td>
+                <td className="p-3 align-top">
+                  <UserPasswordStatusBadge
+                    mustChangePassword={user.mustChangePassword}
+                  />
+                </td>
               </tr>
             ))}
           </tbody>
@@ -179,6 +186,14 @@ export function UsersTable({
                     user={user}
                     actorId={actorId}
                     canManageUsers={canManageUsers}
+                  />
+                </dd>
+              </div>
+              <div className="col-span-2">
+                <dt className="text-muted-foreground mb-1">Contraseña</dt>
+                <dd>
+                  <UserPasswordStatusBadge
+                    mustChangePassword={user.mustChangePassword}
                   />
                 </dd>
               </div>

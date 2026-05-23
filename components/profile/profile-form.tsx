@@ -2,6 +2,7 @@
 
 import { updateProfile, type UpdateProfileState } from "@/app/(app)/perfil/actions";
 import { ChangePasswordForm } from "@/components/profile/change-password-form";
+import { MustChangePasswordBanner } from "@/components/profile/must-change-password-banner";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -24,6 +25,8 @@ type ProfileFormProps = {
   userId: string | null;
   profile: Profile | null;
   roleDisplay: string;
+  mustChangePassword: boolean;
+  showMustChangeBanner: boolean;
 };
 
 export function ProfileForm({
@@ -31,6 +34,8 @@ export function ProfileForm({
   userId,
   profile,
   roleDisplay,
+  mustChangePassword,
+  showMustChangeBanner,
 }: ProfileFormProps) {
   const [state, formAction, isPending] = useActionState(
     updateProfile,
@@ -42,11 +47,15 @@ export function ProfileForm({
       <PageHeader
         title={routes.profile.label}
         description={
-          profile
-            ? "Actualiza tu información personal."
-            : "Aún no tienes un perfil guardado. Completa el formulario para crearlo."
+          mustChangePassword
+            ? "Cambia tu contraseña temporal para acceder al resto de la aplicación."
+            : profile
+              ? "Actualiza tu información personal."
+              : "Aún no tienes un perfil guardado. Completa el formulario para crearlo."
         }
       />
+
+      <MustChangePasswordBanner show={showMustChangeBanner} />
 
       <Card>
         <CardHeader>
@@ -74,6 +83,7 @@ export function ProfileForm({
         </CardContent>
       </Card>
 
+      {!mustChangePassword ? (
       <Card>
         <CardHeader>
           <CardTitle>Información personal</CardTitle>
@@ -121,8 +131,14 @@ export function ProfileForm({
           </form>
         </CardContent>
       </Card>
+      ) : (
+        <p className="text-sm text-muted-foreground rounded-lg border border-dashed px-4 py-3">
+          La información personal estará disponible después de actualizar tu
+          contraseña.
+        </p>
+      )}
 
-      <ChangePasswordForm />
+      <ChangePasswordForm required={mustChangePassword} />
     </div>
   );
 }

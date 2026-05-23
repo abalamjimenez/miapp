@@ -1,4 +1,4 @@
-# Módulo de usuarios — `/admin/users` (Fases 10B.1–10C.1)
+# Módulo de usuarios — `/admin/users` (Fases 10B.1–10C.3)
 
 Listado administrativo, **cambio de roles** (10B.2), **activar/desactivar** cuentas (10B.3) y **creación con password temporal** (10C.1).
 
@@ -21,6 +21,7 @@ Listado administrativo, **cambio de roles** (10B.2), **activar/desactivar** cuen
 | `010-admin-users-list.sql` | Listado + RLS lectura |
 | `011-user-role-management.sql` | Cambio de rol |
 | `012-user-active-status.sql` | Columna `is_active`, `count_active_superadmins()`, `admin_update_user_active_status()`, listado actualizado |
+| `013-force-temporary-password-change.sql` | `must_change_password`, listado admin con estado de contraseña |
 
 El listado, roles y estado activo **no** usan `service_role` (RPC + RLS). La **creación de usuarios** (10C.1) sí usa la Admin API **solo en servidor** (`lib/supabase/admin.ts`).
 
@@ -101,6 +102,8 @@ Si `is_active = false`:
 | `user-role-actions.tsx` | Rol (superadmin) |
 | `user-active-actions.tsx` | Activar / Desactivar + confirmación |
 | `user-account-status-badge.tsx` | Badge Activo / Desactivado |
+| `user-password-status-badge.tsx` | Contraseña temporal / actualizada |
+| `must-change-password-banner.tsx` | Aviso obligatorio en `/perfil` |
 
 ## Limitaciones
 
@@ -121,6 +124,32 @@ Archivos: `app/(app)/perfil/actions.ts` (`updatePasswordAction`), `components/pr
 
 Flujo recomendado tras 10C.1: superadmin crea usuario con password temporal → usuario inicia sesión → cambia contraseña en `/perfil`.
 
+## Cambio obligatorio de contraseña temporal (10C.3)
+
+Migración: **`013-force-temporary-password-change.sql`** — columna `profiles.must_change_password`.
+
+| Momento | `must_change_password` |
+|---------|------------------------|
+| Alta por superadmin (10C.1) | `true` |
+| Tras `updatePasswordAction` en `/perfil` | `false` |
+| Registro público / otros | `false` (default) |
+
+### Bloqueo server-side
+
+Si `must_change_password = true` (y cuenta activa):
+
+- **Solo** puede usar **`/perfil`** (cambiar contraseña).
+- `/dashboard`, `/items`, `/admin/*` → redirección a `/perfil?reason=must_change_password`.
+- Implementado en **proxy** (`lib/supabase/proxy.ts`) y layout `(app)` (`requireFullAppAccessForPath` + header `x-pathname`).
+
+### UI
+
+- Banner en `/perfil`: *«Debes cambiar tu contraseña temporal antes de continuar.»*
+- Sección **Seguridad** destacada; información personal oculta hasta completar el cambio.
+- En `/admin/users`: badge **Contraseña temporal** / **Contraseña actualizada**.
+
+La contraseña **no** se guarda en DB; solo el flag booleano.
+
 ### TODO (fases futuras)
 
 - Reset password por email
@@ -134,4 +163,5 @@ Flujo recomendado tras 10C.1: superadmin crea usuario con password temporal → 
 |------|-----------|
 | **10C.1** | Crear usuarios + password temporal (hecho) |
 | **10C.2** | Cambio de contraseña en `/perfil` (hecho) |
+| **10C.3** | Obligatorio cambiar temporal antes de usar la app (hecho) |
 | **10C+** | Invitaciones, reset por email, auditoría |

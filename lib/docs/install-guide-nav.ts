@@ -36,4 +36,8 @@ export const SQL_MIGRATION_FILES = [
   "007-site-settings-logo-size.sql",
   "008-branding-storage-policies.sql",
   "009-superadmin-and-registration-settings.sql",
+  "010-admin-users-list.sql",
+  "011-user-role-management.sql",
+  "012-user-active-status.sql",
+  "013-force-temporary-password-change.sql",
 ] as const;

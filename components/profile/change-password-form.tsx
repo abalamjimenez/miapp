@@ -20,20 +20,27 @@ import { useActionState, useState } from "react";
 
 const initialState: UpdatePasswordState = {};
 
-export function ChangePasswordForm() {
+type ChangePasswordFormProps = {
+  /** Destaca la sección cuando el usuario debe cambiar contraseña temporal. */
+  required?: boolean;
+};
+
+export function ChangePasswordForm({ required = false }: ChangePasswordFormProps) {
   const [formKey, setFormKey] = useState(0);
 
   return (
     <ChangePasswordFormInner
       key={formKey}
+      required={required}
       onSuccessReset={() => setFormKey((k) => k + 1)}
     />
   );
 }
 
 function ChangePasswordFormInner({
+  required = false,
   onSuccessReset,
-}: {
+}: ChangePasswordFormProps & {
   onSuccessReset: () => void;
 }) {
   const [state, formAction, isPending] = useActionState(
@@ -53,7 +60,8 @@ function ChangePasswordFormInner({
         </CardHeader>
         <CardContent className="space-y-4">
           <p className="text-sm text-green-600 dark:text-green-500" role="status">
-            Tu contraseña se actualizó correctamente.
+            Tu contraseña se actualizó correctamente. Ya puedes usar el resto de
+            la aplicación.
           </p>
           <Button type="button" variant="outline" onClick={onSuccessReset}>
             Cambiar contraseña de nuevo
@@ -66,10 +74,20 @@ function ChangePasswordFormInner({
   const inputType = showPassword ? "text" : "password";
 
   return (
-    <Card>
+    <Card
+      className={
+        required
+          ? "border-amber-500/50 ring-1 ring-amber-500/20 shadow-sm"
+          : undefined
+      }
+    >
       <CardHeader>
         <CardTitle>Seguridad</CardTitle>
-        <CardDescription>Contraseña de acceso a la aplicación</CardDescription>
+        <CardDescription>
+          {required
+            ? "Obligatorio: establece tu nueva contraseña para continuar"
+            : "Contraseña de acceso a la aplicación"}
+        </CardDescription>
       </CardHeader>
       <CardContent>
         <form action={formAction} className="flex flex-col gap-6">

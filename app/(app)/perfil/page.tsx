@@ -1,6 +1,10 @@
 import { ProfileForm } from "@/components/profile/profile-form";
-import { createClient } from "@/lib/supabase/server";
+import { getCurrentProfile } from "@/lib/auth/get-current-profile";
+import {
+  MUST_CHANGE_PASSWORD_PARAM,
+} from "@/lib/auth/must-change-password";
 import { ROUTES } from "@/lib/routes";
+import { createClient } from "@/lib/supabase/server";
 import { site } from "@/lib/site";
 import type { Profile } from "@/types";
 import { formatRoleLabel, normalizeRole } from "@/types/roles";
@@ -17,29 +21,25 @@ function PerfilFallback() {
   );
 }
 
-async function PerfilContent() {
+type PerfilContentProps = {
+  searchParams: Promise<{ reason?: string }>;
+};
+
+async function PerfilContent({ searchParams }: PerfilContentProps) {
+  const params = await searchParams;
+  const current = await getCurrentProfile();
+
+  if (!current) {
+    redirect(ROUTES.LOGIN);
+  }
+
   const supabase = await createClient();
-  const { data: claimsData, error: claimsError } =
-    await supabase.auth.getClaims();
-
-  if (claimsError || !claimsData?.claims) {
-    redirect(ROUTES.LOGIN);
-  }
-
-  const claims = claimsData.claims;
-  const email = typeof claims.email === "string" ? claims.email : null;
-  const userId = typeof claims.sub === "string" ? claims.sub : null;
-
-  if (!userId) {
-    redirect(ROUTES.LOGIN);
-  }
-
   const { data: profileData, error: profileError } = await supabase
     .from("profiles")
     .select(
-      "id, full_name, phone, avatar_url, role, created_at, updated_at",
+      "id, full_name, phone, avatar_url, role, is_active, must_change_password, created_at, updated_at",
     )
-    .eq("id", userId)
+    .eq("id", current.id)
     .maybeSingle();
 
   if (profileError) {
@@ -50,23 +50,36 @@ async function PerfilContent() {
     ? {
         ...(profileData as Profile),
         role: normalizeRole(profileData.role ?? site.defaultRole),
+        is_active: profileData.is_active !== false,
+        must_change_password: profileData.must_change_password === true,
       }
     : null;
 
+  const mustChangePassword =
+    current.must_change_password || profile?.must_change_password === true;
+  const showMustChangeBanner =
+    mustChangePassword || params.reason === MUST_CHANGE_PASSWORD_PARAM;
+
   return (
     <ProfileForm
-      email={email}
-      userId={userId}
+      email={current.email}
+      userId={current.id}
       profile={profile}
       roleDisplay={formatRoleLabel(profile?.role ?? site.defaultRole)}
+      mustChangePassword={mustChangePassword}
+      showMustChangeBanner={showMustChangeBanner}
     />
   );
 }
 
-export default function PerfilPage() {
+type PerfilPageProps = {
+  searchParams: Promise<{ reason?: string }>;
+};
+
+export default function PerfilPage({ searchParams }: PerfilPageProps) {
   return (
     <Suspense fallback={<PerfilFallback />}>
-      <PerfilContent />
+      <PerfilContent searchParams={searchParams} />
     </Suspense>
   );
 }
