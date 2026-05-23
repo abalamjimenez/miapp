@@ -53,9 +53,38 @@ En reset de contraseña: `password_logged: false` en metadata.
 ## Limitaciones actuales
 
 - Sin auditoría de CRUD `/items`
-- Sin exportación CSV ni filtros avanzados
+- Sin exportación CSV ni filtros avanzados en servidor (RPC con parámetros)
 - Sin retención automática ni notificaciones
 - Sin dashboard de analytics
+- Listado base: hasta **5000** registros del RPC (migración `015`); paginación en app
+- Sin paginación SQL (offset/limit en RPC) todavía
+
+## Filtros y búsqueda (10F)
+
+`/admin/audit` acepta **search params**:
+
+| Param | Valores |
+|-------|---------|
+| `q` | Actor, objetivo o email |
+| `action` | `user.created`, `user.role_changed`, … (omitir = todas) |
+| `range` | `today`, `7d`, `30d` (omitir = todas) |
+
+Ejemplo: `/admin/audit?q=admin&action=user.created&range=7d`
+
+Componentes: `components/audit/audit-filters.tsx`, `lib/audit/audit-list-filters.ts`.
+
+Compartir la URL conserva los filtros al refrescar.
+
+## Paginación (10G)
+
+| Param | Default | Valores |
+|-------|---------|---------|
+| `page` | `1` | entero ≥ 1 |
+| `perPage` | `10` | `10`, `25`, `50` |
+
+Ejemplo: `/admin/audit?page=2&action=user.created&range=7d&perPage=25`
+
+Helpers: `lib/pagination/pagination-search-params.ts`, `lib/pagination/paginate-items.ts`, `components/admin/pagination-controls.tsx`.
 
 ## Futuras fases
 

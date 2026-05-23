@@ -112,6 +112,36 @@ Si `is_active = false`:
 
 Sin eliminar usuarios ni invitaciones/reset por email automático (fases futuras). Auditoría básica: [12-auditoria-administrativa.md](./12-auditoria-administrativa.md).
 
+## Filtros y búsqueda (10F)
+
+`/admin/users` acepta **search params** en la URL (SSR):
+
+| Param | Valores |
+|-------|---------|
+| `q` | Búsqueda por email |
+| `role` | `user`, `admin`, `superadmin` (omitir = todos) |
+| `active` | `true`, `false` (omitir = todos) |
+| `password` | `temporary`, `updated` (omitir = todos) |
+
+Ejemplo: `/admin/users?q=correo&role=admin&active=true&password=temporary`
+
+Componentes: `components/users/users-filters.tsx`, `lib/users/user-list-filters.ts`.
+
+## Paginación (10G)
+
+Parámetros adicionales:
+
+| Param | Default | Valores |
+|-------|---------|---------|
+| `page` | `1` | entero ≥ 1 |
+| `perPage` | `10` | `10`, `25`, `50` |
+
+Ejemplo: `/admin/users?page=2&role=admin&perPage=25&q=correo`
+
+Flujo SSR: obtener listado → filtrar → `paginateItems()` → controles en `components/admin/pagination-controls.tsx`.
+
+Al cambiar filtros se vuelve a **página 1** (se conserva `perPage`).
+
 ## Cambio de contraseña desde perfil (10C.2)
 
 Cualquier usuario **autenticado y activo** puede cambiar su propia contraseña en **`/perfil`** (sección **Seguridad**).
@@ -183,4 +213,6 @@ Las acciones de usuarios anteriores generan logs consultables en **`/admin/audit
 | **10C.3** | Obligatorio cambiar temporal antes de usar la app (hecho) |
 | **10D** | Reset contraseña temporal por superadmin (hecho) |
 | **10E** | Auditoría administrativa `/admin/audit` (hecho) |
-| **10F+** | Invitaciones, reset por email, auditoría ampliada |
+| **10F** | Filtros y búsqueda en usuarios y auditoría (hecho) |
+| **10G** | Paginación (`page`, `perPage`) en usuarios y auditoría (hecho) |
+| **10H+** | Invitaciones, reset por email, paginación SQL |

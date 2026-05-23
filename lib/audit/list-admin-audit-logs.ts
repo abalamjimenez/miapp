@@ -3,7 +3,8 @@ import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import type { AdminAuditLogItem } from "@/types/admin-audit-log";
 
-const DEFAULT_LIMIT = 100;
+/** Máximo traído del RPC; paginación en app (Fase 10G). Migración 015 amplía el límite en DB. */
+export const AUDIT_LIST_FETCH_LIMIT = 5000;
 
 type AuditLogRow = {
   id: string;
@@ -34,9 +35,8 @@ function mapRow(row: AuditLogRow): AdminAuditLogItem {
   };
 }
 
-/** Últimos logs de auditoría (máx. 100) vía RPC `admin_list_audit_logs`. */
 export async function listAdminAuditLogs(
-  limit: number = DEFAULT_LIMIT,
+  limit: number = AUDIT_LIST_FETCH_LIMIT,
 ): Promise<{ logs: AdminAuditLogItem[]; total: number }> {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("admin_list_audit_logs", {

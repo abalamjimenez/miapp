@@ -41,4 +41,5 @@ export const SQL_MIGRATION_FILES = [
   "012-user-active-status.sql",
   "013-force-temporary-password-change.sql",
   "014-admin-audit-logs.sql",
+  "015-audit-logs-list-limit.sql",
 ] as const;
