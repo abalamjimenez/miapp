@@ -1,5 +1,6 @@
 import "server-only";
 
+import { getDashboardModuleVisibility } from "@/lib/modules/module-visibility";
 import type { RuntimeBusinessSnapshot } from "@/types/runtime-business";
 import type { RuntimeSiteBranding } from "@/types/runtime-site";
 import type { ItemsModuleConfig } from "@/types/business";
@@ -50,5 +51,26 @@ export function buildDashboardCopyFromRuntime(
   branding: RuntimeSiteBranding,
   runtime: RuntimeBusinessSnapshot,
 ): DashboardCopy {
-  return buildDashboardCopy(branding, runtime.itemsModule);
+  const base = buildDashboardCopy(branding, runtime.itemsModule);
+  const visibility = getDashboardModuleVisibility(runtime.resolvedEnabledModules);
+
+  const hints: string[] = [];
+  if (visibility.items) {
+    const pluralLower = runtime.itemsModule.label.toLowerCase();
+    hints.push(`listado de ${pluralLower}`);
+  }
+  if (visibility.users || visibility.audit || visibility.settings) {
+    hints.push("módulos de administración");
+  }
+  hints.push("tu perfil");
+
+  const overviewText =
+    hints.length > 0
+      ? `Accede al ${hints.slice(0, -1).join(", ")}${hints.length > 1 ? " o " : ""}${hints[hints.length - 1]} desde el menú lateral.`
+      : base.overviewText;
+
+  return {
+    ...base,
+    overviewText,
+  };
 }

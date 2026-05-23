@@ -1,75 +1,101 @@
-# Módulos y arquitectura (Fase 11A)
+# Módulos y arquitectura (Fases 11A–11D)
 
-Catálogo centralizado de módulos de la plantilla. Esta fase es **preparatoria**: define tipos, catálogo y lectura en runtime **sin** activar/desactivar módulos desde settings ni cambiar el sidebar.
+Catálogo centralizado, activación en settings, navegación dinámica y **module guards** (bloqueo real de rutas).
 
-## Catálogo
+## Catálogo (11A)
 
 Fuente única: **`lib/modules/modules-catalog.ts`**
 
-| Clave | Categoría | Admin | Default | Presets |
-|-------|-----------|-------|---------|---------|
-| `items` | core | No | Sí | beauty_salon, restaurant, ecommerce |
-| `users` | admin | Sí | Sí | los tres |
-| `audit` | admin | Sí | Sí | los tres |
+| Clave | Categoría | Required | Default | Presets |
+|-------|-----------|----------|---------|---------|
+| `items` | core | Sí | Sí | los tres |
+| `users` | admin | No | Sí | los tres |
+| `audit` | admin | No | Sí | los tres |
 | `settings` | admin | Sí | Sí | los tres |
-| `branches` | future | Sí | No | solo `beauty_salon` (reservado) |
+| `branches` | future · Próximamente | No | No | solo `beauty_salon` |
 
-Cada entrada incluye: `key`, `label`, `description`, `category`, `adminOnly`, `required`, `defaultEnabled`, `availableIn`, `navigation` (`href` + `icon` como string).
+## Activación (11B)
 
-## Tipos
+- Columna **`site_settings.enabled_modules`** (`text[]`, nullable)
+- Pestaña **Módulos** en `/admin/settings`
+- **`resolvedEnabledModules`** en runtime (DB → defaults → required)
 
-**`types/app-module.ts`**
+Migración: **`016-enabled-modules.sql`**.
 
-- `AppModuleKey`, `AppModuleDefinition`, `AppModuleCategory`
-- Categorías: `core`, `admin`, `business`, `future`
-- Iconos: claves string (`package`, `users`, `shield`, `settings`, `store`) — sin resolver componentes Lucide aún
+## Navegación visual (11C)
 
-## Helpers
+| Área | Comportamiento |
+|------|----------------|
+| **Sidebar** / drawer móvil | Menú desde `resolvedEnabledModules` |
+| **Dashboard** | Métricas y CTAs solo de módulos activos |
+| **`/admin`** | Enlaces a módulos activos |
 
-**`lib/modules/module-helpers.ts`**
+Los módulos **required** (`items`, `settings`) siempre visibles. Los admin (`users`, `audit`) requieren rol admin **y** módulo activo.
+
+## Module guards — protección real (11D)
+
+### Qué hace 11D
+
+| Área | Comportamiento |
+|------|----------------|
+| **Páginas SSR** | `requireEnabledModule("audit")` etc. → redirect si desactivado |
+| **Export CSV** | `requireEnabledModuleForExport()` → **403** |
+| **Server Actions** | `ensureEnabledModuleForAction()` → error en formulario |
+| **Redirect** | `/admin?module_disabled=audit` + alerta amigable |
+| **Required** | `items`, `settings` nunca bloqueados |
+
+### Rutas protegidas (inicial)
+
+| Módulo | Rutas |
+|--------|--------|
+| `users` | `/admin/users`, `/admin/users/export`, actions en `admin/users/actions.ts` |
+| `audit` | `/admin/audit`, `/admin/audit/export` |
+| `items` | `/items` (guard preparado; required por ahora) |
+
+Nuevos módulos: registrar `navigation.href` en el catálogo y llamar `requireEnabledModule` en sus páginas.
+
+### Helpers — `lib/modules/module-guards.ts`
 
 | Función | Uso |
 |---------|-----|
-| `getAllModules()` | Listado completo del catálogo |
-| `getModuleByKey(key)` | Una definición por clave |
-| `getModulesByCategory(category)` | Filtrar por categoría |
-| `getModulesForBusinessType(type)` | Módulos disponibles (con fallback de preset) |
-| `getDefaultEnabledModules(type)` | Claves con `defaultEnabled: true` |
-| `isModuleAvailableForBusinessType(key, type)` | Comprobación puntual |
+| `requireEnabledModule(key)` | Server Components / páginas |
+| `requireEnabledModuleForExport(key)` | Route handlers CSV |
+| `ensureEnabledModuleForAction(key)` | Server Actions |
+| `canAccessModuleRoute(key, resolved)` | Comprobaciones |
+| `getModuleKeyForPath(pathname)` | Mapeo ruta → módulo |
+| `getDisabledModuleRedirect(key)` | URL de aviso |
 
-## Runtime
+### 11C vs 11D
 
-`getRuntimeBusinessState()` expone además de lo existente:
+| Fase | Efecto |
+|------|--------|
+| **11C** | Ocultar del menú y dashboard |
+| **11D** | Bloquear acceso SSR, export y actions |
 
-- **`availableModules`** — definiciones disponibles para el `activeBusinessType`
-- **`defaultEnabledModules`** — claves habilitadas por defecto (sin columna `enabled_modules` aún)
+La URL directa a un módulo desactivado **ya no carga** la página; redirige a `/admin` con mensaje.
 
-La navegación del sidebar **no** usa el catálogo todavía; sigue construyéndose como antes (`privateNavItems`, `adminNavItems`).
+## Resolución runtime
 
-El label visible de `/items` sigue en **`itemsModule`** (preset de negocio), no en el label genérico del catálogo.
-
-## Qué NO incluye esta fase
-
-- Toggle activar/desactivar en `/admin/settings`
-- Persistencia `enabled_modules` en DB
-- Ocultar rutas o permisos por módulo
-- CRUD de sucursales (`branches`)
-- Navegación dinámica desde el catálogo
+```
+DB enabled_modules
+  → resolveEnabledModules()
+  → navegación + visibilidad (11C) + guards (11D)
+```
 
 ## Roadmap
 
 | Fase | Contenido |
 |------|-----------|
-| **11A** | Catálogo + tipos + runtime lectura (hecho) |
-| **11B+** | Activación dinámica, nav desde catálogo, permisos por módulo |
+| **11A** | Catálogo + tipos (hecho) |
+| **11B** | `enabled_modules` + settings (hecho) |
+| **11C** | Navegación visual dinámica (hecho) |
+| **11D** | Module guards SSR + export (hecho) |
 
-## Archivos
+## Archivos clave
 
 | Archivo | Rol |
 |---------|-----|
-| `lib/modules/modules-catalog.ts` | Definiciones |
-| `lib/modules/module-helpers.ts` | Consultas |
-| `lib/modules/index.ts` | Reexportaciones |
-| `lib/modules.ts` (raíz) | Textos síncronos de `items` (legacy) |
-| `types/app-module.ts` | Tipos |
-| `types/runtime-business.ts` | Snapshot ampliado |
+| `lib/modules/module-guards.ts` | Guards y mapeo rutas |
+| `components/modules/module-disabled-alert.tsx` | Aviso tras redirect |
+| `lib/modules/build-runtime-navigation.ts` | Menú dinámico |
+| `lib/runtime-business.ts` | Snapshot runtime |

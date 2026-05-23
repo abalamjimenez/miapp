@@ -19,6 +19,7 @@ import { countSuperAdmins } from "@/lib/users/count-superadmins";
 import { mapActiveStatusUpdateError } from "@/lib/users/active-status-errors";
 import { validateActiveStatusChange } from "@/lib/users/active-status-rules";
 import { listAdminUsers } from "@/lib/users/list-admin-users";
+import { ensureEnabledModuleForAction } from "@/lib/modules/module-guards";
 import { mapRoleUpdateError } from "@/lib/users/role-errors";
 import {
   isAssignableRole,
@@ -33,10 +34,20 @@ export type UpdateUserRoleState = {
   userId?: string;
 };
 
+async function guardUsersModuleDisabled():
+  Promise<{ ok: true } | { ok: false; error: string }> {
+  return ensureEnabledModuleForAction("users");
+}
+
 export async function updateUserRoleAction(
   _prevState: UpdateUserRoleState,
   formData: FormData,
 ): Promise<UpdateUserRoleState> {
+  const moduleGuard = await guardUsersModuleDisabled();
+  if (!moduleGuard.ok) {
+    return { error: moduleGuard.error };
+  }
+
   const actor = await getCurrentProfile();
 
   if (!actor) {
@@ -136,6 +147,11 @@ export async function updateUserActiveStatusAction(
   _prevState: UpdateUserActiveStatusState,
   formData: FormData,
 ): Promise<UpdateUserActiveStatusState> {
+  const moduleGuard = await guardUsersModuleDisabled();
+  if (!moduleGuard.ok) {
+    return { error: moduleGuard.error };
+  }
+
   const actor = await getCurrentProfile();
 
   if (!actor) {
@@ -222,6 +238,11 @@ export async function createUserWithTemporaryPasswordAction(
   _prevState: CreateUserWithTemporaryPasswordState,
   formData: FormData,
 ): Promise<CreateUserWithTemporaryPasswordState> {
+  const moduleGuard = await guardUsersModuleDisabled();
+  if (!moduleGuard.ok) {
+    return { error: moduleGuard.error };
+  }
+
   const actor = await getCurrentProfile();
 
   if (!actor) {
@@ -279,6 +300,11 @@ export async function resetUserPasswordAction(
   _prevState: ResetUserPasswordState,
   formData: FormData,
 ): Promise<ResetUserPasswordState> {
+  const moduleGuard = await guardUsersModuleDisabled();
+  if (!moduleGuard.ok) {
+    return { error: moduleGuard.error, userId: undefined };
+  }
+
   const actor = await getCurrentProfile();
 
   if (!actor) {

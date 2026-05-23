@@ -14,3 +14,42 @@ export {
   getModulesForBusinessType,
   isModuleAvailableForBusinessType,
 } from "@/lib/modules/module-helpers";
+export {
+  getEnabledModuleDisplayLabels,
+  getModuleDisplayLabel,
+} from "@/lib/modules/module-labels";
+export {
+  buildAdminNavItems,
+  buildPrivateNavItems,
+  getDashboardAdminModuleLabels,
+} from "@/lib/modules/build-runtime-navigation";
+export {
+  canDisplayModuleNavigation,
+  getDashboardModuleVisibility,
+  getVisibleAdminModules,
+  getVisibleModules,
+  hasAnyAdminDashboardAction,
+  isModuleEnabled,
+} from "@/lib/modules/module-visibility";
+export {
+  canAccessModuleRoute,
+  ensureEnabledModuleForAction,
+  getDisabledModuleRedirect,
+  getModuleGuardLabel,
+  getModuleKeyForPath,
+  isModuleRouteEnabled,
+  MODULE_DISABLED_SEARCH_PARAM,
+  parseModuleDisabledParam,
+  requireEnabledModule,
+  requireEnabledModuleForExport,
+} from "@/lib/modules/module-guards";
+export {
+  isAppModuleKey,
+  isModuleComingSoon,
+  isModuleToggleable,
+  mergeRequiredModules,
+  moduleSetsEqual,
+  normalizeEnabledModules,
+  resolveEnabledModules,
+  validateEnabledModules,
+} from "@/lib/modules/module-runtime";

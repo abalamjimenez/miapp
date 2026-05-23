@@ -16,6 +16,7 @@ import { SiteSettingsAccentField } from "@/components/admin/site-settings-accent
 import { SiteSettingsLogoUpload } from "@/components/admin/site-settings-logo-upload";
 import { SiteSettingsBrandingPreview } from "@/components/admin/site-settings-branding-preview";
 import { SiteSettingsImpactWarning } from "@/components/admin/site-settings-impact-warning";
+import { SiteSettingsModulesTab } from "@/components/admin/site-settings-modules-tab";
 import { SiteSettingsPresetsTab } from "@/components/admin/site-settings-presets-tab";
 import { SiteSettingsRegistrationField } from "@/components/admin/site-settings-registration-field";
 import { SiteSettingsPreviewPanel } from "@/components/admin/site-settings-preview";
@@ -38,9 +39,11 @@ import { detectImportantSettingsChanges } from "@/lib/site-settings-important-ch
 import { BUSINESS_TYPE_LABELS } from "@/lib/site-settings-labels";
 import {
   draftFromResolvedConfig,
+  buildPreviewBusinessState,
   type SiteSettingsDraft,
   type SiteSettingsPreviewState,
 } from "@/lib/site-settings-preview";
+import { validateEnabledModules } from "@/lib/modules/module-runtime";
 import { BUSINESS_TYPES } from "@/types/business";
 import type { SiteSettings } from "@/types/site-settings";
 import type { ResolvedSiteConfig, SiteConfigSource } from "@/types/site-settings";
@@ -93,6 +96,11 @@ export function SiteSettingsEditor({
     [currentPreview, draft],
   );
 
+  const previewItemsLabel = useMemo(
+    () => buildPreviewBusinessState(draft).itemsModule.label,
+    [draft],
+  );
+
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     if (skipConfirmRef.current || !importantChanges.hasImportantChanges) {
       skipConfirmRef.current = false;
@@ -130,6 +138,7 @@ export function SiteSettingsEditor({
               <TabsTrigger value="general">General</TabsTrigger>
               <TabsTrigger value="business">Negocio</TabsTrigger>
               <TabsTrigger value="branding">Branding</TabsTrigger>
+              <TabsTrigger value="modules">Módulos</TabsTrigger>
               <TabsTrigger value="presets">Presets</TabsTrigger>
               <TabsTrigger value="advanced">Avanzado</TabsTrigger>
             </TabsList>
@@ -208,11 +217,16 @@ export function SiteSettingsEditor({
                   name="business_type"
                   required
                   value={draft.business_type}
-                  onChange={(e) =>
-                    setDraft((d) =>
-                      updateDraft(d, "business_type", e.target.value),
-                    )
-                  }
+                  onChange={(e) => {
+                    const nextType = e.target.value;
+                    setDraft((d) => ({
+                      ...updateDraft(d, "business_type", nextType),
+                      enabled_modules: validateEnabledModules(
+                        d.enabled_modules,
+                        nextType,
+                      ),
+                    }));
+                  }}
                   className={selectClassName}
                 >
                   {BUSINESS_TYPES.map((type) => (
@@ -334,6 +348,14 @@ export function SiteSettingsEditor({
               <SiteSettingsBrandingPreview draft={draft} />
             </TabsContent>
 
+            <TabsContent value="modules">
+              <SiteSettingsModulesTab
+                draft={draft}
+                onDraftChange={setDraft}
+                itemsModuleLabel={previewItemsLabel}
+              />
+            </TabsContent>
+
             <TabsContent value="presets">
               <SiteSettingsPresetsTab draft={draft} />
             </TabsContent>
@@ -359,6 +381,15 @@ export function SiteSettingsEditor({
               />
             </TabsContent>
           </Tabs>
+
+          {draft.enabled_modules.map((moduleKey) => (
+            <input
+              key={moduleKey}
+              type="hidden"
+              name="enabled_modules"
+              value={moduleKey}
+            />
+          ))}
 
           <div className="mt-6 flex flex-col gap-4 border-t pt-6">
             {state.error ? (

@@ -6,6 +6,7 @@ import { PaginationControls } from "@/components/admin/pagination-controls";
 import { PageHeader } from "@/components/shared/page-header";
 import { canManageUsers } from "@/lib/auth/permissions";
 import { requireAdmin } from "@/lib/auth/get-current-profile";
+import { requireEnabledModule } from "@/lib/modules/module-guards";
 import { paginateItems } from "@/lib/pagination/paginate-items";
 import { parsePaginationSearchParams } from "@/lib/pagination/pagination-search-params";
 import { listAdminUsers } from "@/lib/users/list-admin-users";
@@ -39,6 +40,7 @@ async function AdminUsersContent({ searchParams }: AdminUsersContentProps) {
   const filters = parseUserListFilters(params);
   const pagination = parsePaginationSearchParams(params);
   const profile = await requireAdmin();
+  await requireEnabledModule("users");
   const { users: allUsers, total: totalCount } = await listAdminUsers();
   const filteredUsers = applyUserListFilters(allUsers, filters);
   const paginated = paginateItems(

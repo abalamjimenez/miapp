@@ -10,6 +10,7 @@ import {
 } from "@/lib/audit/audit-list-filters";
 import { listAdminAuditLogs } from "@/lib/audit/list-admin-audit-logs";
 import { requireAdmin } from "@/lib/auth/get-current-profile";
+import { requireEnabledModule } from "@/lib/modules/module-guards";
 import { paginateItems } from "@/lib/pagination/paginate-items";
 import { parsePaginationSearchParams } from "@/lib/pagination/pagination-search-params";
 import { routes } from "@/lib/routes";
@@ -36,6 +37,7 @@ async function AdminAuditContent({ searchParams }: AdminAuditContentProps) {
   const filters = parseAuditListFilters(params);
   const pagination = parsePaginationSearchParams(params);
   await requireAdmin();
+  await requireEnabledModule("audit");
   const { logs: allLogs } = await listAdminAuditLogs();
   const filteredLogs = applyAuditListFilters(allLogs, filters);
   const paginated = paginateItems(

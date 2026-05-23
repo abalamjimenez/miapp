@@ -1,6 +1,10 @@
 import { isValidHexColor, normalizeHexColor } from "@/lib/accent-color";
 import { resolveLogoSize } from "@/lib/brand-logo";
+import {
+  normalizeEnabledModules,
+} from "@/lib/modules/module-runtime";
 import { BUSINESS_TYPES, type BusinessType } from "@/types/business";
+import type { AppModuleKey } from "@/types/app-module";
 import type { SiteSettingsInsert } from "@/types/site-settings";
 
 export type SiteSettingsFormPayload = {
@@ -17,6 +21,7 @@ export type SiteSettingsFormPayload = {
   logo_image_url: string | null;
   logo_size: string | null;
   allow_public_registration: boolean;
+  enabled_modules: AppModuleKey[];
 };
 
 function parseBooleanFormValue(
@@ -89,6 +94,13 @@ function parseOptionalUrl(
   }
 }
 
+function parseEnabledModulesForm(formData: FormData): string[] {
+  return formData
+    .getAll("enabled_modules")
+    .map((value) => (typeof value === "string" ? value.trim() : ""))
+    .filter((value) => value.length > 0);
+}
+
 export function parseSiteSettingsForm(
   formData: FormData,
 ):
@@ -127,6 +139,11 @@ export function parseSiteSettingsForm(
     formData.get("allow_public_registration"),
   );
 
+  const enabledModules = normalizeEnabledModules(
+    parseEnabledModulesForm(formData),
+    businessType.value,
+  );
+
   return {
     ok: true,
     data: {
@@ -143,6 +160,7 @@ export function parseSiteSettingsForm(
       logo_image_url: logoImageUrl.value,
       logo_size: logoSize,
       allow_public_registration: allowPublicRegistration,
+      enabled_modules: enabledModules,
     },
   };
 }
@@ -164,5 +182,6 @@ export function formPayloadToRow(
     logo_image_url: data.logo_image_url,
     logo_size: data.logo_size,
     allow_public_registration: data.allow_public_registration,
+    enabled_modules: data.enabled_modules,
   };
 }

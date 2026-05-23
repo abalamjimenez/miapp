@@ -10,6 +10,7 @@ import {
 } from "@/lib/site-settings-preview";
 import { BUSINESS_TYPE_LABELS } from "@/lib/site-settings-labels";
 import { isBusinessPresetKey } from "@/lib/business-presets";
+import { moduleSetsEqual } from "@/lib/modules/module-runtime";
 import { useMemo } from "react";
 
 type SiteSettingsPreviewPanelProps = {
@@ -74,6 +75,11 @@ export function SiteSettingsPreviewPanel({
     isBusinessPresetKey(type)
       ? `${BUSINESS_TYPE_LABELS[type]} (${type})`
       : type;
+
+  const modulesChanged = !moduleSetsEqual(
+    preview.resolvedEnabledModules,
+    current.resolvedEnabledModules,
+  );
 
   return (
     <div className="flex flex-col gap-4 lg:sticky lg:top-6 lg:self-start">
@@ -197,6 +203,61 @@ export function SiteSettingsPreviewPanel({
               </li>
             ))}
           </ul>
+        </div>
+      </SettingsCard>
+
+      <SettingsCard title="Módulos activos">
+        <div className="space-y-3 text-sm">
+          <p className="text-xs text-muted-foreground">
+            Vista previa local. Coincide con el menú lateral tras guardar. Las
+            rutas desactivadas redirigen a Administración con aviso (11D).
+          </p>
+          <div className="rounded-md border p-3">
+            <p className="text-[10px] uppercase tracking-wide text-muted-foreground mb-2">
+              Actual
+            </p>
+            {current.activeModuleLabels.length === 0 ? (
+              <p className="text-muted-foreground">—</p>
+            ) : (
+              <ul className="space-y-1">
+                {current.activeModuleLabels.map((label) => (
+                  <li key={`current-${label}`}>{label}</li>
+                ))}
+              </ul>
+            )}
+          </div>
+          <div className="rounded-md border p-3">
+            <p className="text-[10px] uppercase tracking-wide text-muted-foreground mb-2">
+              Vista previa
+            </p>
+            {preview.activeModuleLabels.length === 0 ? (
+              <p className="text-muted-foreground">—</p>
+            ) : (
+              <ul className="space-y-1">
+                {preview.activeModuleLabels.map((label) => (
+                  <li
+                    key={`preview-${label}`}
+                    className={
+                      current.activeModuleLabels.includes(label)
+                        ? ""
+                        : "font-medium"
+                    }
+                  >
+                    {label}
+                    {!current.activeModuleLabels.includes(label) ? (
+                      <ChangedBadge changed />
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {modulesChanged ? (
+              <p className="mt-2 text-xs text-amber-700 dark:text-amber-300">
+                Los módulos activos cambiarán al guardar (menú y dashboard).
+                Rutas desactivadas quedarán bloqueadas (11D).
+              </p>
+            ) : null}
+          </div>
         </div>
       </SettingsCard>
     </div>

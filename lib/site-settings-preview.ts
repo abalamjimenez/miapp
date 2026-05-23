@@ -1,8 +1,11 @@
 import { resolveAccentColor } from "@/lib/accent-color";
 import { normalizeLogoImageUrl, resolveLogoSize } from "@/lib/brand-logo";
 import { buildResolvedBusinessState } from "@/lib/business-config";
+import { getEnabledModuleDisplayLabels } from "@/lib/modules/module-labels";
+import { resolveEnabledModules } from "@/lib/modules/module-runtime";
 import { siteConfig } from "@/lib/site-config";
 import type { ItemsModuleConfig } from "@/types/business";
+import type { AppModuleKey } from "@/types/app-module";
 import type { ModuleFieldConfig } from "@/types/module-field";
 import type { ResolvedSiteConfig } from "@/types/site-settings";
 
@@ -21,6 +24,7 @@ export type SiteSettingsDraft = {
   logo_image_url: string;
   logo_size: string;
   allow_public_registration: boolean;
+  enabled_modules: AppModuleKey[];
 };
 
 export type SiteSettingsPreviewState = {
@@ -30,17 +34,21 @@ export type SiteSettingsPreviewState = {
   moduleFields: ModuleFieldConfig[];
   sidebarLabel: string;
   dashboardSummary: string;
+  resolvedEnabledModules: AppModuleKey[];
+  activeModuleLabels: string[];
 };
 
 export function draftFromResolvedConfig(
   config: ResolvedSiteConfig,
 ): SiteSettingsDraft {
+  const businessType = config.business.type;
+
   return {
     app_name: config.appName,
     app_short_name: config.appShortName,
     app_description: config.appDescription,
     app_url: config.appUrl,
-    business_type: config.business.type,
+    business_type: businessType,
     business_name: config.business.name,
     business_category: config.business.category,
     logo_text: config.branding.logoText,
@@ -49,6 +57,7 @@ export function draftFromResolvedConfig(
     logo_image_url: config.branding.logoImageUrl ?? "",
     logo_size: config.branding.logoSize,
     allow_public_registration: config.allowPublicRegistration,
+    enabled_modules: resolveEnabledModules(businessType, config.enabledModules),
   };
 }
 
@@ -95,17 +104,16 @@ export function buildPreviewConfigFromDraft(
       logoImageUrl: normalizeLogoImageUrl(draft.logo_image_url),
       logoSize: resolveLogoSize(draft.logo_size),
     },
-    enabledModules: null,
+    enabledModules: [...draft.enabled_modules],
   };
 }
 
-/** Preview de branding, módulo items y campos según draft + presets */
-/** Snapshot «actual» en runtime (desde servidor) para comparar en preview */
-export function buildCurrentPreviewState(
+function buildPreviewModuleState(
   config: ResolvedSiteConfig,
   activeBusinessType: string,
   itemsModule: ItemsModuleConfig,
   moduleFields: readonly ModuleFieldConfig[],
+  resolvedEnabledModules: AppModuleKey[],
 ): SiteSettingsPreviewState {
   const pluralLower = itemsModule.label.toLowerCase();
 
@@ -116,7 +124,33 @@ export function buildCurrentPreviewState(
     moduleFields: [...moduleFields] as ModuleFieldConfig[],
     sidebarLabel: itemsModule.label,
     dashboardSummary: `Resumen de ${pluralLower}`,
+    resolvedEnabledModules,
+    activeModuleLabels: getEnabledModuleDisplayLabels(
+      resolvedEnabledModules,
+      itemsModule.label,
+    ),
   };
+}
+
+/** Snapshot «actual» en runtime (desde servidor) para comparar en preview */
+export function buildCurrentPreviewState(
+  config: ResolvedSiteConfig,
+  activeBusinessType: string,
+  itemsModule: ItemsModuleConfig,
+  moduleFields: readonly ModuleFieldConfig[],
+): SiteSettingsPreviewState {
+  const resolvedEnabledModules = resolveEnabledModules(
+    activeBusinessType,
+    config.enabledModules,
+  );
+
+  return buildPreviewModuleState(
+    config,
+    activeBusinessType,
+    itemsModule,
+    moduleFields,
+    resolvedEnabledModules,
+  );
 }
 
 export function buildPreviewBusinessState(
@@ -125,14 +159,16 @@ export function buildPreviewBusinessState(
   const config = buildPreviewConfigFromDraft(draft);
   const state = buildResolvedBusinessState(config);
   const itemsModule = state.modules.items;
-  const pluralLower = itemsModule.label.toLowerCase();
+  const resolvedEnabledModules = resolveEnabledModules(
+    state.activeBusinessType,
+    draft.enabled_modules,
+  );
 
-  return {
-    activeBusinessType: state.activeBusinessType,
+  return buildPreviewModuleState(
     config,
+    state.activeBusinessType,
     itemsModule,
-    moduleFields: [...state.moduleFields.items] as ModuleFieldConfig[],
-    sidebarLabel: itemsModule.label,
-    dashboardSummary: `Resumen de ${pluralLower}`,
-  };
+    state.moduleFields.items,
+    resolvedEnabledModules,
+  );
 }

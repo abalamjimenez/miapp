@@ -33,6 +33,9 @@ Tras guardar, se revalidan `/`, `/admin/settings`, login, registro y dashboard.
 | **`lib/routes` hrefs** | Síncrono (`/items`, `/dashboard`, …) |
 | **`lib/modules` / `lib/module-fields` exports** | Síncrono (compatibilidad, Server Actions, imports legacy) |
 | **Catálogo de módulos** (11A) | `getRuntimeBusinessState()` → `availableModules`, `defaultEnabledModules` |
+| **Módulos activos** (11B) | Columna `enabled_modules`; pestaña **Módulos**; `resolvedEnabledModules` |
+| **Navegación dinámica** (11C) | Sidebar y dashboard según módulos activos |
+| **Module guards** (11D) | `requireEnabledModule()` en páginas; 403 en export; redirect con aviso |
 
 ```ts
 // Server Components
@@ -57,8 +60,25 @@ Al editar el formulario, el panel **Vista previa** (columna derecha en pantallas
 - Comparación **Actual** vs **Vista previa** (general, negocio, branding)
 - Menú lateral, módulo `items` y preset resultante
 - Lista de campos del formulario `/items`
+- **Módulos activos** (11B–11C): lista en preview; tras guardar, menú y dashboard reflejan la selección
 
 El cálculo es **local** con `buildPreviewBusinessState()` (`lib/site-settings-preview.ts`) y presets — **no** llama a Supabase. La app en producción no cambia hasta **Guardar configuración**.
+
+## Pestaña Módulos (Fases 11B–11C)
+
+Ruta: **`/admin/settings`** → pestaña **Módulos**.
+
+| Comportamiento | Detalle |
+|----------------|---------|
+| Persistencia | `site_settings.enabled_modules` (`text[]`, ver `016-enabled-modules.sql`) |
+| Fallback | `NULL` en DB → defaults del preset + `required` |
+| Obligatorios | `items`, `settings` — no desactivables |
+| Próximamente | `branches` — visible, no activable |
+| Runtime | `getRuntimeBusinessState().resolvedEnabledModules` |
+| Sidebar / dashboard | Ocultan módulos desactivados (11C) |
+| Rutas / export | Bloqueadas con guards SSR (11D) |
+
+Ver [13-modulos-y-arquitectura.md](./13-modulos-y-arquitectura.md).
 
 | Preview | Persistencia |
 |---------|----------------|
@@ -92,13 +112,14 @@ Sin rollback, versionado ni historial: solo confirmación visual previa.
 
 ## Pestañas de configuración (Fase 7D)
 
-`/admin/settings` organiza el panel en **5 pestañas** (un solo formulario; los campos permanecen montados al cambiar de tab):
+`/admin/settings` organiza el panel en **6 pestañas** (un solo formulario; los campos permanecen montados al cambiar de tab):
 
 | Pestaña | Contenido |
 |---------|-----------|
 | **General** | `app_name`, `app_short_name`, `app_description`, `app_url` |
 | **Negocio** | `business_type`, `business_name`, `business_category` + aviso de impacto (7C) |
 | **Branding** | `logo_text`, `slogan`, `accent_color` + vista previa visual (8A) |
+| **Módulos** | Activar/desactivar módulos (`enabled_modules`, 11B–11C) |
 | **Presets** | Preset resultante, módulo items, campos runtime, catálogo de presets |
 | **Avanzado** | Origen file/database, overrides DB, reset a archivos, notas técnicas |
 

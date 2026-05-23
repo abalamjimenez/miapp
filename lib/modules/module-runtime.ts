@@ -4,9 +4,19 @@ import {
   getModulesForBusinessType,
 } from "@/lib/modules/module-helpers";
 import { APP_MODULE_KEYS, type AppModuleKey } from "@/types/app-module";
+import type { AppModuleDefinition } from "@/types/app-module";
 
 export function isAppModuleKey(value: string): value is AppModuleKey {
   return (APP_MODULE_KEYS as readonly string[]).includes(value);
+}
+
+export function isModuleComingSoon(module: AppModuleDefinition): boolean {
+  return Boolean(module.comingSoon) || module.category === "future";
+}
+
+/** Módulo que el admin puede activar/desactivar en settings (11B). */
+export function isModuleToggleable(module: AppModuleDefinition): boolean {
+  return !module.required && !isModuleComingSoon(module);
 }
 
 /** Asegura que los módulos obligatorios estén siempre incluidos. */
@@ -27,7 +37,7 @@ export function mergeRequiredModules(
 
 /**
  * Valida y normaliza claves desde DB o formulario.
- * Ignora inexistentes, duplicados y módulos no disponibles para el negocio.
+ * Ignora inexistentes, duplicados, future/comingSoon y módulos no disponibles.
  */
 export function validateEnabledModules(
   rawKeys: string[] | null | undefined,
@@ -35,11 +45,6 @@ export function validateEnabledModules(
 ): AppModuleKey[] {
   const available = getModulesForBusinessType(businessType);
   const availableKeys = new Set(available.map((module) => module.key));
-  const activatableKeys = new Set(
-    available
-      .filter((module) => !module.comingSoon && module.category !== "future")
-      .map((module) => module.key),
-  );
 
   const normalized: AppModuleKey[] = [];
 
@@ -51,7 +56,11 @@ export function validateEnabledModules(
       if (!availableKeys.has(raw)) {
         continue;
       }
-      if (!activatableKeys.has(raw) && !getModuleByKey(raw)?.required) {
+      const definition = getModuleByKey(raw);
+      if (!definition) {
+        continue;
+      }
+      if (isModuleComingSoon(definition) && !definition.required) {
         continue;
       }
       if (!normalized.includes(raw)) {
@@ -61,6 +70,14 @@ export function validateEnabledModules(
   }
 
   return mergeRequiredModules(normalized, businessType);
+}
+
+/** Array estable para persistir en `site_settings.enabled_modules`. */
+export function normalizeEnabledModules(
+  rawKeys: string[] | null | undefined,
+  businessType: string,
+): AppModuleKey[] {
+  return validateEnabledModules(rawKeys, businessType);
 }
 
 /**
@@ -76,4 +93,16 @@ export function resolveEnabledModules(
 
   const defaults = getDefaultEnabledModules(businessType);
   return mergeRequiredModules(defaults, businessType);
+}
+
+export function moduleSetsEqual(
+  a: readonly AppModuleKey[],
+  b: readonly AppModuleKey[],
+): boolean {
+  if (a.length !== b.length) {
+    return false;
+  }
+  const sortedA = [...a].sort();
+  const sortedB = [...b].sort();
+  return sortedA.every((key, index) => key === sortedB[index]);
 }

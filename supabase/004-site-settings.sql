@@ -19,6 +19,7 @@ create table if not exists public.site_settings (
   logo_image_url text,
   logo_size text,
   allow_public_registration boolean,
+  enabled_modules text[],
 
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),

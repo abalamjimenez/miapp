@@ -2,6 +2,7 @@ import { ItemForm } from "@/components/items/item-form";
 import { ItemsList } from "@/components/items/items-list";
 import { PageHeader } from "@/components/shared/page-header";
 import { getRuntimeBusinessState } from "@/lib/runtime-business";
+import { requireEnabledModule } from "@/lib/modules/module-guards";
 import { createClient } from "@/lib/supabase/server";
 import { ROUTES } from "@/lib/routes";
 import type { Item } from "@/types/item";
@@ -37,6 +38,8 @@ async function ItemsContent() {
   if (!userId) {
     redirect(ROUTES.LOGIN);
   }
+
+  await requireEnabledModule("items");
 
   const { data: itemsData, error: itemsError } = await supabase
     .from("items")

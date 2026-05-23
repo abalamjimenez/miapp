@@ -23,6 +23,7 @@ Cada archivo es **idempotente** (`if not exists`, etc.): en proyectos existentes
 | 13 | `013-force-temporary-password-change.sql` | 001, 012 | `must_change_password`, listado admin actualizado |
 | 14 | `014-admin-audit-logs.sql` | 001 | Tabla `admin_audit_logs`, RPC insert/list |
 | 15 | `015-audit-logs-list-limit.sql` | 014 | Límite listado auditoría → 5000 (paginación app) |
+| 16 | `016-enabled-modules.sql` | 004 | Columna `enabled_modules` (módulos activos, Fase 11B) |
 
 ## Instalación mínima
 
@@ -32,7 +33,7 @@ Solo quieres auth + perfil:
 
 ## Instalación recomendada (plantilla completa)
 
-Ejecuta del **001** al **015** en una sola sesión o por pasos, sin saltar números en instalaciones nuevas.
+Ejecuta del **001** al **016** en una sola sesión o por pasos, sin saltar números en instalaciones nuevas.
 
 ## Proyectos ya en producción
 

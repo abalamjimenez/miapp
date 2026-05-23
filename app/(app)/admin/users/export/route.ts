@@ -1,6 +1,7 @@
 import { ADMIN_AUDIT_ACTIONS } from "@/lib/audit/admin-audit-actions";
 import { createAdminAuditLog } from "@/lib/audit/admin-audit-log";
 import { requireAdminForExport } from "@/lib/auth/require-admin-export";
+import { requireEnabledModuleForExport } from "@/lib/modules/module-guards";
 import { searchParamsToRecord } from "@/lib/csv/create-csv";
 import { createUsersCsvResponse } from "@/lib/csv/export-users-csv";
 import { listAdminUsers } from "@/lib/users/list-admin-users";
@@ -24,6 +25,11 @@ export async function GET(request: NextRequest) {
   const auth = await requireAdminForExport();
   if (!auth.ok) {
     return auth.response;
+  }
+
+  const moduleAuth = await requireEnabledModuleForExport("users");
+  if (!moduleAuth.ok) {
+    return moduleAuth.response;
   }
 
   const params = searchParamsToRecord(request.nextUrl.searchParams);

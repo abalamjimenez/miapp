@@ -2,6 +2,7 @@ import { DashboardOverview } from "@/components/dashboard/dashboard-overview";
 import { PageHeader } from "@/components/shared/page-header";
 import { buildDashboardCopyFromRuntime } from "@/lib/dashboard-runtime";
 import { getRuntimeBusinessState } from "@/lib/runtime-business";
+import { getDashboardModuleVisibility } from "@/lib/modules/module-visibility";
 import { getRuntimeSiteBranding } from "@/lib/runtime-site";
 import { ROUTES } from "@/lib/routes";
 import { createClient } from "@/lib/supabase/server";
@@ -58,6 +59,9 @@ async function DashboardContent() {
   const activeItemsCount = items.filter((row) => row.status === "active").length;
 
   const copy = buildDashboardCopyFromRuntime(branding, runtime);
+  const moduleVisibility = getDashboardModuleVisibility(
+    runtime.resolvedEnabledModules,
+  );
 
   return (
     <div className="flex flex-col gap-6">
@@ -71,6 +75,9 @@ async function DashboardContent() {
         email={email}
         itemsCount={itemsCount}
         activeItemsCount={activeItemsCount}
+        moduleVisibility={moduleVisibility}
+        resolvedEnabledModules={runtime.resolvedEnabledModules}
+        itemsModuleLabel={runtime.itemsModule.label}
       />
     </div>
   );

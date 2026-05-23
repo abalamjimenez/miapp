@@ -4,9 +4,11 @@ import {
   getDefaultEnabledModules,
   getModulesForBusinessType,
 } from "@/lib/modules/module-helpers";
+import {
+  buildAdminNavItems,
+  buildPrivateNavItems,
+} from "@/lib/modules/build-runtime-navigation";
 import { resolveEnabledModules } from "@/lib/modules/module-runtime";
-import { routes } from "@/lib/routes";
-import { ROUTES } from "@/lib/routes";
 import {
   getResolvedBusinessState,
   getResolvedSiteConfig,
@@ -36,6 +38,13 @@ export const getRuntimeBusinessState = cache(
       enabledModules,
     );
 
+    const privateNavItems = buildPrivateNavItems(
+      resolvedEnabledModules,
+      state.site.dashboardTitle,
+      state.modules.items,
+    );
+    const adminNavItems = buildAdminNavItems(resolvedEnabledModules);
+
     return {
       source: resolved.source,
       activeBusinessType: state.activeBusinessType,
@@ -45,38 +54,8 @@ export const getRuntimeBusinessState = cache(
       defaultEnabledModules,
       resolvedEnabledModules,
       enabledModules,
-      privateNavItems: [
-        {
-          label: state.site.dashboardTitle,
-          href: ROUTES.DASHBOARD,
-        },
-        {
-          label: state.modules.items.label,
-          href: ROUTES.ITEMS,
-        },
-        {
-          label: routes.profile.label,
-          href: ROUTES.PROFILE,
-        },
-      ],
-      adminNavItems: [
-        {
-          label: routes.admin.label,
-          href: ROUTES.ADMIN,
-        },
-        {
-          label: routes.adminUsers.label,
-          href: ROUTES.ADMIN_USERS,
-        },
-        {
-          label: routes.adminSettings.label,
-          href: ROUTES.ADMIN_SETTINGS,
-        },
-        {
-          label: routes.adminAudit.label,
-          href: ROUTES.ADMIN_AUDIT,
-        },
-      ],
+      privateNavItems,
+      adminNavItems,
     };
   },
 );

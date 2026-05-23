@@ -19,7 +19,9 @@ Incluye autenticación, área privada, perfil editable y despliegue en Vercel.
 - **Filtros y búsqueda** en `/admin/users` y `/admin/audit` (search params en URL) — Fase 10F
 - **Paginación** reutilizable (`page`, `perPage`) en módulos admin — Fase 10G
 - **Exportación CSV** de usuarios y auditoría (filtros respetados, sin contraseñas) — Fase 10H
-- **Catálogo centralizado de módulos** (tipos, helpers, lectura en runtime) — Fase 11A
+- **Catálogo centralizado de módulos** y activación desde `/admin/settings` — Fases 11A–11B
+- **Navegación y dashboard dinámicos** según módulos activos — Fase 11C
+- **Module guards** (bloqueo SSR de rutas y export CSV) — Fase 11D
 - Tabla `public.profiles` con RLS y triggers
 - Server Actions para actualizar perfil y contraseña
 - Configuración híbrida: archivos + `public.site_settings`; branding, metadata, menú, `/items` y `/dashboard` en runtime (6C)
@@ -175,7 +177,7 @@ docs/                # Documentación
 - [10 — Superadmin y registro público](./docs/10-superadmin-y-registro-publico.md)
 - [11 — Módulo usuarios `/admin/users`](./docs/11-modulo-usuarios.md)
 - [12 — Auditoría administrativa `/admin/audit`](./docs/12-auditoria-administrativa.md)
-- [13 — Módulos y arquitectura (catálogo 11A)](./docs/13-modulos-y-arquitectura.md)
+- [13 — Módulos y arquitectura (11A–11C)](./docs/13-modulos-y-arquitectura.md)
 
 ## Licencia
 
