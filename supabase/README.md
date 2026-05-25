@@ -37,12 +37,18 @@ Solo quieres auth + perfil:
 
 ## Instalación recomendada (plantilla completa)
 
-Ejecuta del **001** al **016** en una sola sesión o por pasos, sin saltar números en instalaciones nuevas.
+Para una **instalación nueva desde cero**, tienes dos opciones válidas:
+
+1. Ejecutar `supabase/install-full.sql` y luego crear/verificar el bucket `branding`.
+2. Ejecutar del **001** al **016** en orden, sin saltar números.
+
+`install-full.sql` es un consolidado de conveniencia para proyectos nuevos. Los archivos numerados siguen siendo la fuente de verdad para mantenimiento, revisión y upgrades puntuales.
 
 ## Proyectos ya en producción
 
 - Si ya ejecutaste scripts con nombres antiguos (`profiles.sql`, `site-settings-8a-accent-color.sql`, etc.), **no hace falta repetir** el mismo cambio: comprueba en Table Editor / Storage qué falta y ejecuta solo el archivo numerado equivalente que aún no hayas aplicado.
 - `003-items-price-duration.sql` solo si `items` existía sin precio/duración.
+- En proyectos existentes, **no uses** `install-full.sql`; aplica solo los scripts individuales que falten.
 
 ## Documentación relacionada
 

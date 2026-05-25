@@ -89,7 +89,9 @@ Guía de perfiles: [02-supabase.md](./02-supabase.md).
 
 ## 6. Ejecutar SQL en orden
 
-Abre **`supabase/README.md`** y ejecuta en el **SQL Editor** de Supabase, **en este orden**:
+Para un proyecto **nuevo y vacío**, puedes ejecutar directamente **`supabase/install-full.sql`**.
+
+Si prefieres revisar cada paso o estás actualizando una base existente, abre **`supabase/README.md`** y ejecuta en el **SQL Editor** de Supabase, **en este orden**:
 
 ```
 001-profiles-and-roles.sql
@@ -127,7 +129,7 @@ Abre **`supabase/README.md`** y ejecuta en el **SQL Editor** de Supabase, **en e
 
 **Instalación mínima (solo auth):** solo el `001`.
 
-**Plantilla completa recomendada:** **001–016** sin saltar números.
+**Plantilla completa recomendada:** `install-full.sql` o **001–016** sin saltar números.
 
 **Proyectos existentes:** ejecuta solo los scripts que aún no aplicaste (son idempotentes).
 

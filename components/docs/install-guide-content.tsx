@@ -189,6 +189,11 @@ export function InstallGuideContent() {
           en el <strong>SQL Editor</strong> de Supabase, del <strong>001 al 016</strong>,
           sin saltar dependencias (plantilla completa).
         </DocsCallout>
+        <DocsCallout title="Atajo para instalación nueva" variant="tip">
+          Si el proyecto Supabase está vacío, también puedes ejecutar{" "}
+          <span className="font-mono">supabase/install-full.sql</span>. Para upgrades o
+          proyectos existentes, usa los archivos numerados individuales.
+        </DocsCallout>
         <DocsCodeBlock code={sqlOrderList} language="text" title="Archivos SQL" />
         <div className="overflow-x-auto rounded-lg border">
           <table className="w-full text-sm">
@@ -260,7 +265,9 @@ export function InstallGuideContent() {
         </div>
         <p className="text-sm text-muted-foreground">
           Instalación mínima (solo auth): solo el <span className="font-mono">001</span>.
-          Detalle de cada script en <span className="font-mono">supabase/README.md</span>.
+          Instalación completa nueva: <span className="font-mono">install-full.sql</span>{" "}
+          o scripts individuales. Detalle de cada script en{" "}
+          <span className="font-mono">supabase/README.md</span>.
         </p>
       </DocsSection>
 
