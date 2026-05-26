@@ -476,6 +476,9 @@ create policy "Admins can view all profiles"
   using (public.is_admin());
 
 -- RPC: perfiles + email/proveedor desde auth.users (sin service_role en app)
+drop function if exists public.admin_list_users();
+drop function if exists public.admin_list_users() cascade;
+
 create or replace function public.admin_list_users()
 returns table (
   id uuid,
@@ -663,6 +666,10 @@ as $$
     and is_active = true;
 $$;
 
+
+drop function if exists public.admin_list_users();
+drop function if exists public.admin_list_users() cascade;
+
 -- Listado actualizado con is_active real
 create or replace function public.admin_list_users()
 returns table (
@@ -795,6 +802,9 @@ alter table public.profiles
 
 comment on column public.profiles.must_change_password is
   'true = debe cambiar contraseña en /perfil antes de usar el resto de la app.';
+
+drop function if exists public.admin_list_users();
+drop function if exists public.admin_list_users() cascade;
 
 -- Listado admin con estado de contraseña temporal
 create or replace function public.admin_list_users()
@@ -997,6 +1007,9 @@ comment on function public.admin_list_audit_logs(integer) is
 -- ============================================================================
 -- 015-audit-logs-list-limit.sql
 -- ============================================================================
+
+drop function if exists public.admin_list_audit_logs(integer);
+drop function if exists public.admin_list_audit_logs(integer) cascade;
 
 -- 015 — Ampliar límite de listado de auditoría (Fase 10G paginación)
 -- Requiere 014 (admin_audit_logs)
